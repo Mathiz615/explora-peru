@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explora Perú</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo">🇵🇪</span>
+      <span class="brand-name">Explora Perú</span>
+    </div>
+    <nav class="menu-nav" aria-label="Menú principal">
+      <button type="button" class="nav-btn active" data-screen="screen-1">
+        1. Jóvenes (Celular)
+      </button>
+      <button type="button" class="nav-btn" data-screen="screen-2">
+        2. Familias (PC)
+      </button>
+      <button type="button" class="nav-btn" data-screen="screen-3">
+        3. Adultos Mayores
+      </button>
+    </nav>
+  </header>
+
+  <main class="main-container">
+    <!-- PANTALLA 1: JÓVENES EN CELULAR -->
+    <section id="screen-1" class="screen active" aria-label="Pantalla para jóvenes">
+      <div class="phone-frame">
+        <div class="phone-header">
+          <h2>Explora Perú</h2>
+          <span class="badge-offline">✓ Guardado sin internet</span>
+        </div>
+
+        <div class="phone-body">
+          <div class="search-box">
+            <label for="search-input" class="sr-only">¿Qué te gusta?</label>
+            <input
+              id="search-input"
+              type="text"
+              placeholder="¿Qué te gusta?"
+            />
+          </div>
+
+          <div class="filter-chips" role="group" aria-label="Filtros de interés">
+            <button type="button" class="chip active" data-category="Aventura">Aventura</button>
+            <button type="button" class="chip" data-category="Playa">Playa</button>
+            <button type="button" class="chip" data-category="Comida">Comida</button>
+          </div>
+
+          <div class="ai-box">
+            <div class="ai-header">
+              <strong>✨ Sugerencia de la IA</strong>
+              <div class="ai-actions">
+                <button type="button" id="btn-why" class="btn-ghost">¿Por qué?</button>
+                <button type="button" id="btn-swap-ai" class="btn-ghost">Cambiar</button>
+              </div>
+            </div>
+            <p id="ai-text" class="ai-text">
+              Ideal para viajeros jóvenes que buscan adrenalina y paisajes únicos en el Perú.
+            </p>
+            <p id="ai-reason" class="ai-reason hidden"></p>
+          </div>
+
+          <article class="place-card">
+            <div class="place-media" id="place-emoji">🏔️</div>
+            <div class="place-info">
+              <div class="place-top">
+                <h3 id="place-title">Laguna Humantay, Cusco</h3>
+                <span id="place-difficulty" class="difficulty-tag">Dificultad: Alta</span>
+              </div>
+              <p id="place-desc" class="place-desc">
+                Caminata de altura hacia una laguna turquesa rodeada de nevados.
+              </p>
+              <div id="place-fitness" class="fitness-alert">
+                ⚠️ Necesitas buen estado físico
+              </div>
+              <div class="card-actions">
+                <button type="button" id="btn-other-option" class="btn-secondary">
+                  Otra opción
+                </button>
+                <button type="button" id="btn-book" class="btn-primary">
+                  Reservar
+                </button>
+              </div>
+              <p id="mobile-feedback" class="feedback-msg" aria-live="polite"></p>
+            </div>
+          </article>
+        </div>
+
+        <nav class="bottom-nav" aria-label="Menú inferior del celular">
+          <button type="button" class="bottom-item active" data-bottom="Explorar">🧭 Explorar</button>
+          <button type="button" class="bottom-item" data-bottom="Guardados">💾 Guardados</button>
+          <button type="button" class="bottom-item" data-bottom="Viajes">🎒 Viajes</button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- PANTALLA 2: FAMILIAS EN COMPUTADORA -->
+    <section id="screen-2" class="screen" aria-label="Pantalla para familias">
+      <div class="desktop-frame">
+        <div class="desktop-header">
+          <h2>Planificador Familiar — Explora Perú</h2>
+          <p class="subtitle">Compara paquetes y arma tu presupuesto familiar</p>
+        </div>
+
+        <div class="family-filters">
+          <label class="checkbox-filter">
+            <input type="checkbox" id="filter-kids" />
+            <span>Para niños</span>
+          </label>
+
+          <label class="select-filter">
+            <span>Presupuesto máximo:</span>
+            <select id="filter-budget">
+              <option value="9999">Todos los presupuestos</option>
+              <option value="1200">Hasta S/ 1,200</option>
+              <option value="1800">Hasta S/ 1,800</option>
+              <option value="2500">Hasta S/ 2,500</option>
+            </select>
+          </label>
+
+          <label class="select-filter">
+            <span>Mes:</span>
+            <select id="filter-month">
+              <option value="Todos">Todos los meses</option>
+              <option value="Enero">Enero</option>
+              <option value="Julio">Julio</option>
+              <option value="Diciembre">Diciembre</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="desktop-grid">
+          <div class="table-wrapper">
+            <table class="packages-table">
+              <thead>
+                <tr>
+                  <th>Paquete</th>
+                  <th>Transporte</th>
+                  <th>Hotel</th>
+                  <th>Comida</th>
+                  <th>Actividades</th>
+                  <th>Total</th>
+                  <th>Niños</th>
+                  <th>Empresa</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="packages-tbody"></tbody>
+            </table>
+          </div>
+
+          <aside class="budget-panel" aria-label="Mi presupuesto">
+            <h3>Mi presupuesto</h3>
+            <p class="budget-label">Total estimado</p>
+            <div id="budget-total" class="budget-big-total">S/ 0</div>
+            <ul id="budget-items" class="budget-list">
+              <li class="empty-budget">Aún no has agregado paquetes.</li>
+            </ul>
+            <button type="button" id="btn-clear-budget" class="btn-secondary full-width">
+              Limpiar presupuesto
+            </button>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANTALLA 3: ADULTOS MAYORES -->
+    <section id="screen-3" class="screen" aria-label="Pantalla para adultos mayores">
+      <div id="senior-panel" class="senior-frame">
+        <div class="senior-toolbar" role="group" aria-label="Controles de accesibilidad">
+          <button type="button" id="btn-font-plus" class="senior-tool-btn">A+ Letra</button>
+          <button type="button" id="btn-contrast" class="senior-tool-btn">Contraste</button>
+          <button type="button" id="btn-listen" class="senior-tool-btn">🔊 Escuchar</button>
+          <span class="step-badge">Paso 2 de 3</span>
+        </div>
+
+        <div class="senior-card">
+          <h2>Resumen del viaje</h2>
+          <ul class="summary-list">
+            <li><strong>Destino:</strong> Valle Sagrado y Cusco (Ritmo tranquilo)</li>
+            <li><strong>Fechas:</strong> 15 al 18 de julio</li>
+            <li><strong>Transporte y hotel:</strong> Traslado privado y hotel en primer piso</li>
+            <li><strong>Precio base:</strong> S/ 950 por persona</li>
+          </ul>
+
+          <label class="insurance-box">
+            <input type="checkbox" id="insurance-checkbox" />
+            <span>Incluir seguro de viaje médico (S/ 80) — <em>Sin marcar por defecto</em></span>
+          </label>
+
+          <p id="senior-total-text" class="senior-total">
+            Total a pagar: <strong>S/ 950</strong>
+          </p>
+
+          <div class="senior-actions">
+            <button type="button" id="btn-senior-change" class="btn-senior-secondary">
+              Cambiar
+            </button>
+            <button type="button" id="btn-senior-confirm" class="btn-senior-primary">
+              Confirmar
+            </button>
+            <button type="button" id="btn-send-family" class="btn-senior-secondary">
+              Enviar a mi familia
+            </button>
+            <button type="button" id="btn-speak-confirm" class="btn-senior-primary">
+              🎙️ Hablar
+            </button>
+          </div>
+
+          <div id="voice-confirm-box" class="voice-confirm-box hidden" role="alert">
+            <p id="voice-prompt-text">
+              ¿Confirmas que deseas continuar con tu reserva del viaje?
+            </p>
+            <div class="voice-confirm-btns">
+              <button type="button" id="btn-voice-yes" class="btn-senior-primary">
+                Sí, confirmar
+              </button>
+              <button type="button" id="btn-voice-no" class="btn-senior-secondary">
+                Cancelar
+              </button>
+            </div>
+          </div>
+
+          <p id="senior-status" class="senior-status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
