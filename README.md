@@ -4,6 +4,8 @@ Página para descubrir destinos de viaje en Perú y planificar el viaje. Tiene t
 
 **Ver la página:** https://mathiz615.github.io/explora-peru/
 
+![Captura de la página](captura.png)
+
 ## Qué tiene
 
 - Destinos por tipo: aventura, playa y comida
