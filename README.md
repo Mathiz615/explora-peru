@@ -1,6 +1,6 @@
 # Explora Perú
 
-Página para descubrir destinos de viaje en Perú y planificar el viaje. Tiene tres versiones según quién la usa: jóvenes (celular), familias (PC) y adultos mayores.
+Prototipo de página para descubrir destinos de viaje en Perú y planificar el viaje. Tiene tres versiones según quién la usa: jóvenes (celular), familias (PC) y adultos mayores.
 
 **Ver la página:** https://mathiz615.github.io/explora-peru/
 
