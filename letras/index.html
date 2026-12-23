@@ -142,7 +142,7 @@ const plain=()=>$('lrc').value.split(/\r?\n/).map(l=>l.replace(/\[[^\]]*\]/g,'')
 function save(){try{localStorage.letras=JSON.stringify({l:$('lrc').value,t:$('track').value,a:$('artist').value,off,max:$('max').value,wall:$('wall').value,demo})}catch{}}
 function setText(v){$('lrc').value=v;readText()}
 function readText(){
- lines=parse($('lrc').value);shown='';const n=lines.filter(l=>l.s).length,p=plain().length;
+ lines=parse($('lrc').value);shown='';$('wins').replaceChildren();const n=lines.filter(l=>l.s).length,p=plain().length;
  $('lmsg').textContent=n?`${n} líneas con tiempo. Lista para reproducir.`:p?`${p} líneas sin tiempo. Toca «Marcar tiempos a mano».`:'';
  $('sync').disabled=!p;save();
 }
