@@ -256,11 +256,10 @@ const GEN=[[/lat.*(rock|altern)|(rock|altern).*lat|rock en espa/i,{rock:.65,lati
 const hits=(t,re)=>(t.match(re)||[]).length;
 function decide(tr,ar,year,txt,pace,title,cov){
  const z={},add=(l,w)=>l.forEach(g=>{const m=GEN.find(([re])=>re.test(g));if(m)for(const k in m[1])z[k]=(z[k]||0)+m[1][k]*w/l.length});
- add(tr,cov?4:3);add(ar,cov?.8:2);
+ add(tr,cov?4:3);if(!cov&&tr[0])add([tr[0]],2);add(ar,cov?.8:2);
  const n=Math.max(8,txt.split('\n').length),love=hits(txt,/\b(love\w*|amor\w*|heart|coraz[oó]n|kiss\w*|bes[oa]\w*|darling|te amo|te quiero|forever|sweet\w*|romeo|juliet|princess)\b|사랑|좋아/gi)/n,sad=hits(txt,/\b(cry\w*|crie\w*|tears?|l[aá]grim\w*|llor\w*|lonely|alone|soledad|sad\w*|trist\w*|goodbye|adi[oó]s|hurt\w*|dolor|broken?|miss you|olvid\w*|sorry|perd[ií]\w*|die|morir\w*|rain|lost|gone|never find)\b|눈물|안녕/gi)/n;
  if(/christmas|navidad|santa claus|jingle|xmas|noel|noche de paz|silent night|villancic|burrito sabanero|campana sobre|크리스마스/i.test(title)||hits(txt,/christmas|navidad|santa|jingle|xmas|bel[eé]n/gi)>=3)return'navidad';
  if(z.latin){const old=year&&year<=1996;if(old)z.bolero=(z.bolero||0)+z.latin*1.2;else if(pace<1.7||sad>.12)z.bolero=(z.bolero||0)+z.latin*.8;else{z.pop=(z.pop||0)+z.latin*.8}delete z.latin}
- if(z.rock&&pace<1.5&&love+sad>.12){z.melancolia=(z.melancolia||0)+z.rock*.65;z.rock*=.35}
  if(z.bolero&&pace>2.6)z.bolero*=.7;
  if(z.pop){const p=z.pop;if(sad>.09&&pace<2&&sad>=love*.6){z.melancolia=(z.melancolia||0)+p*.8;z.pop=p*.4}else if(love>.13){z.dulce=(z.dulce||0)+p*.8;z.pop=p*.4}}
  if(z.ranchera&&z.dulce&&!tr.some(g=>/mexican|ranch|regional/i.test(g))&&love>.1&&(z.pop||0)+(z.melancolia||0)>.2){z.dulce+=z.ranchera*.8;z.ranchera*=.4}
@@ -268,7 +267,7 @@ function decide(tr,ar,year,txt,pace,title,cov){
  const best=Object.entries(z).sort((a,b)=>b[1]-a[1])[0];if(best)return best[0];
  if(/[\uac00-\ud7a3\u3040-\u30ff]/.test(txt))return'kpop';
  return sad>.1?'melancolia':love>.12?'dulce':'pop'}
-const itu=async(q)=>{try{const x=await fetch('https://itunes.apple.com/search?media=music&entity=song&country=US&'+new URLSearchParams(q),{signal:AbortSignal.timeout?.(7000)});return x.ok?(await x.json()).results:[]}catch{return[]}};
+const itu=async(q,n)=>{try{const x=await fetch('https://itunes.apple.com/search?media=music&entity=song&country=US&'+new URLSearchParams(q),{signal:AbortSignal.timeout?.(7000)});if(x.ok)return(await x.json()).results}catch{}if(n)return[];await new Promise(z=>setTimeout(z,2500));return itu(q,1)};
 async function moodOf(a,t,L){
  const key=nz(bare(a)),txt=L.map(l=>l.s).join('\n').toLowerCase(),S=L.filter(l=>l.s),span=S.length>3?S.reduce((n,l,i)=>n+(S[i+1]?Math.min(6,S[i+1].t-l.t):0),0):0,
   W=txt.split(/\s+/).length,cj=hits(txt,/[\uac00-\ud7a3\u3040-\u30ff\u4e00-\u9fff]/g),pace=span?(W+cj*.25)/span:2;
@@ -276,7 +275,7 @@ async function moodOf(a,t,L){
  const mine=r=>{const n=nz(r.artistName);return key&&(n===key||n.includes(key)||key.includes(n))},T=nz(bare(t));
  let tr=x.filter(r=>mine(r)&&(nz(r.trackName).includes(T)||T.includes(nz(bare(r.trackName))))),ar=y.filter(mine);
  // cover: manda el género de la canción original, no el del cantante
- let cov=false;if(!tr.length&&T.length>=6){const o=(await itu({term:bare(t),limit:40})).filter(r=>nz(bare(r.trackName))===T);if(o.length>1){tr=o;cov=true}}
+ let cov=false;if(!tr.length&&T.length>=6){const o=(await itu({term:bare(t),limit:40})).filter(r=>nz(bare(r.trackName))===T&&!/child|infantil|karaoke|tribut|fitness/i.test(r.primaryGenreName+r.artistName+r.collectionName)),old=Math.min(...o.map(r=>+(r.releaseDate||'9').slice(0,4)));if(new Set(o.map(r=>nz(r.artistName))).size>2&&old<Math.min(9999,...ar.map(r=>+(r.releaseDate||'9999').slice(0,4)))-2){tr=o;cov=true}}
  const yr=l=>l.map(r=>+(r.releaseDate||'').slice(0,4)).filter(n=>n>1920).sort((p,q)=>p-q),ty=yr(tr),ay=yr(ar);
  const year=Math.min(ty[0]||9999,cov?9999:(ay[Math.floor(ay.length*.15)]||9999)+(ty.length?6:0));
  return{k:decide(tr.slice(0,cov?20:5).map(r=>r.primaryGenreName||''),ar.map(r=>r.primaryGenreName||''),year<9999?year:0,txt,pace,t,cov),cov,g:tr[0]?.primaryGenreName||ar[0]?.primaryGenreName||'',year,pace}
