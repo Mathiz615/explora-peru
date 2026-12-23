@@ -252,14 +252,15 @@ function setMood(k,quiet){
  $('wins').replaceChildren();shown='';
 }
 // Decide el estilo por género (iTunes), época y ánimo de la letra
-const GEN=[[/boler|balad|ballad/i,{bolero:1}],[/mexican|ranch|mariachi|norte[nñ]|banda|corrido|regional/i,{ranchera:1}],[/country|americana/i,{ranchera:.6,dulce:.25,pop:.15}],[/tropical|salsa|cumbia|mereng|bachat|reggae(?!t)|caribe|carib|brazil|brasil|samba|afro|soca/i,{tropical:1}],[/urban|reggaet|reguet|hip.?hop|rap|trap/i,{urbano:1}],[/soft rock|adult/i,{melancolia:.5,pop:.5}],[/rock|metal|punk|grunge/i,{rock:1}],[/k-?pop|j-?pop|anime|kore|japan|mandop|cantop/i,{kpop:1}],[/dance|electr[oó]|house|techno|disco|trance|edm/i,{electro:1}],[/r&b|soul|jazz|blues|funk|vocal|easy|swing/i,{soul:1}],[/altern|indie|singer|songwriter|cantautor|folk|acoust|ac[uú]st/i,{melancolia:.88,pop:.12}],[/holiday|christmas|navid|festiv/i,{pop:.3}],[/pop latino|latin pop|^latin|latina|latino/i,{latin:1}],[/pop/i,{pop:1}]];
+const GEN=[[/lat.*(rock|altern)|(rock|altern).*lat|rock en espa/i,{rock:.65,latin:.35}],[/boler|balad|ballad/i,{bolero:1}],[/mexican|ranch|mariachi|norte[nñ]|banda|corrido|regional/i,{ranchera:1}],[/country|americana/i,{ranchera:.6,dulce:.25,pop:.15}],[/tropical|salsa|cumbia|mereng|bachat|reggae(?!t)|caribe|carib|brazil|brasil|samba|afro|soca/i,{tropical:1}],[/urban|reggaet|reguet|hip.?hop|rap|trap/i,{urbano:1}],[/soft rock|adult/i,{melancolia:.5,pop:.5}],[/rock|metal|punk|grunge/i,{rock:1}],[/k-?pop|j-?pop|anime|kore|japan|mandop|cantop/i,{kpop:1}],[/dance|electr[oó]|house|techno|disco|trance|edm/i,{electro:1}],[/r&b|soul|jazz|blues|funk|vocal|easy|swing/i,{soul:1}],[/altern|indie|singer|songwriter|cantautor|folk|acoust|ac[uú]st/i,{melancolia:.88,pop:.12}],[/holiday|christmas|navid|festiv/i,{pop:.3}],[/pop latino|latin pop|^latin|latina|latino/i,{latin:1}],[/pop/i,{pop:1}]];
 const hits=(t,re)=>(t.match(re)||[]).length;
-function decide(tr,ar,year,txt,pace,title){
+function decide(tr,ar,year,txt,pace,title,cov){
  const z={},add=(l,w)=>l.forEach(g=>{const m=GEN.find(([re])=>re.test(g));if(m)for(const k in m[1])z[k]=(z[k]||0)+m[1][k]*w/l.length});
- add(tr,3);add(ar,2);
+ add(tr,cov?4:3);add(ar,cov?.8:2);
  const n=Math.max(8,txt.split('\n').length),love=hits(txt,/\b(love\w*|amor\w*|heart|coraz[oó]n|kiss\w*|bes[oa]\w*|darling|te amo|te quiero|forever|sweet\w*|romeo|juliet|princess)\b|사랑|좋아/gi)/n,sad=hits(txt,/\b(cry\w*|crie\w*|tears?|l[aá]grim\w*|llor\w*|lonely|alone|soledad|sad\w*|trist\w*|goodbye|adi[oó]s|hurt\w*|dolor|broken?|miss you|olvid\w*|sorry|perd[ií]\w*|die|morir\w*|rain|lost|gone|never find)\b|눈물|안녕/gi)/n;
  if(/christmas|navidad|santa claus|jingle|xmas|noel|noche de paz|silent night|villancic|burrito sabanero|campana sobre|크리스마스/i.test(title)||hits(txt,/christmas|navidad|santa|jingle|xmas|bel[eé]n/gi)>=3)return'navidad';
  if(z.latin){const old=year&&year<=1996;if(old)z.bolero=(z.bolero||0)+z.latin*1.2;else if(pace<1.7||sad>.12)z.bolero=(z.bolero||0)+z.latin*.8;else{z.pop=(z.pop||0)+z.latin*.8}delete z.latin}
+ if(z.rock&&pace<1.5&&love+sad>.12){z.melancolia=(z.melancolia||0)+z.rock*.65;z.rock*=.35}
  if(z.bolero&&pace>2.6)z.bolero*=.7;
  if(z.pop){const p=z.pop;if(sad>.09&&pace<2&&sad>=love*.6){z.melancolia=(z.melancolia||0)+p*.8;z.pop=p*.4}else if(love>.13){z.dulce=(z.dulce||0)+p*.8;z.pop=p*.4}}
  if(z.ranchera&&z.dulce&&!tr.some(g=>/mexican|ranch|regional/i.test(g))&&love>.1&&(z.pop||0)+(z.melancolia||0)>.2){z.dulce+=z.ranchera*.8;z.ranchera*=.4}
@@ -273,10 +274,12 @@ async function moodOf(a,t,L){
   W=txt.split(/\s+/).length,cj=hits(txt,/[\uac00-\ud7a3\u3040-\u30ff\u4e00-\u9fff]/g),pace=span?(W+cj*.25)/span:2;
  const [x,y]=await Promise.all([itu({term:bare(a)+' '+bare(t),limit:15}),itu({term:bare(a),attribute:'artistTerm',limit:60})]);
  const mine=r=>{const n=nz(r.artistName);return key&&(n===key||n.includes(key)||key.includes(n))},T=nz(bare(t));
- const tr=x.filter(r=>mine(r)&&(nz(r.trackName).includes(T)||T.includes(nz(bare(r.trackName))))),ar=y.filter(mine);
+ let tr=x.filter(r=>mine(r)&&(nz(r.trackName).includes(T)||T.includes(nz(bare(r.trackName))))),ar=y.filter(mine);
+ // cover: manda el género de la canción original, no el del cantante
+ let cov=false;if(!tr.length&&T.length>=6){const o=(await itu({term:bare(t),limit:40})).filter(r=>nz(bare(r.trackName))===T);if(o.length>1){tr=o;cov=true}}
  const yr=l=>l.map(r=>+(r.releaseDate||'').slice(0,4)).filter(n=>n>1920).sort((p,q)=>p-q),ty=yr(tr),ay=yr(ar);
- const year=Math.min(ty[0]||9999,(ay[Math.floor(ay.length*.15)]||9999)+(ty.length?6:0));
- return{k:decide(tr.slice(0,5).map(r=>r.primaryGenreName||''),ar.map(r=>r.primaryGenreName||''),year<9999?year:0,txt,pace,t),g:tr[0]?.primaryGenreName||ar[0]?.primaryGenreName||'',year,pace}
+ const year=Math.min(ty[0]||9999,cov?9999:(ay[Math.floor(ay.length*.15)]||9999)+(ty.length?6:0));
+ return{k:decide(tr.slice(0,cov?20:5).map(r=>r.primaryGenreName||''),ar.map(r=>r.primaryGenreName||''),year<9999?year:0,txt,pace,t,cov),cov,g:tr[0]?.primaryGenreName||ar[0]?.primaryGenreName||'',year,pace}
 }
 let mjob=0;async function goMood(a,t,L){const me=++mjob;const m=await moodOf(a,t,L);if(me===mjob){setMood(m.k);$('mood').options[0].textContent='Automático: '+MOOD[m.k].n}}
 const PX=[.08,.92,.5,.12,.88,.3,.75],PY=[.06,.6,.32,.96,.18,.78,.46];
