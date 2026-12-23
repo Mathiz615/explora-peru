@@ -275,7 +275,7 @@ async function moodOf(a,t,L){
  const mine=r=>{const n=nz(r.artistName);return key&&(n===key||n.includes(key)||key.includes(n))},T=nz(bare(t));
  let tr=x.filter(r=>mine(r)&&(nz(r.trackName).includes(T)||T.includes(nz(bare(r.trackName))))),ar=y.filter(mine);
  // cover: manda el género de la canción original, no el del cantante
- let cov=false;if(!tr.length&&ar.length&&T.length>=6){const o=(await itu({term:bare(t),limit:40})).filter(r=>nz(bare(r.trackName))===T&&!/child|infantil|karaoke|tribut|fitness/i.test(r.primaryGenreName+r.artistName+r.collectionName)),old=Math.min(...o.map(r=>+(r.releaseDate||'9').slice(0,4)));if(new Set(o.map(r=>nz(r.artistName))).size>2&&old<Math.min(9999,...ar.map(r=>+(r.releaseDate||'9999').slice(0,4)))-2){tr=o;cov=true}}
+ let cov=false;if(!tr.length&&ar.length&&T.length>=6){const o=(await itu({term:bare(t),limit:40})).filter(r=>nz(bare(r.trackName))===T&&!/child|infantil|karaoke|tribut|fitness/i.test(r.primaryGenreName+r.artistName+r.collectionName)),first=Math.min(9999,...ar.map(r=>+(r.releaseDate||'9999').slice(0,4))),old=o.filter(r=>+(r.releaseDate||'9999').slice(0,4)<first-2);if(new Set(old.map(r=>nz(r.artistName))).size>2){tr=old;cov=true}}
  const yr=l=>l.map(r=>+(r.releaseDate||'').slice(0,4)).filter(n=>n>1920).sort((p,q)=>p-q),ty=yr(tr),ay=yr(ar);
  const year=Math.min(ty[0]||9999,cov?9999:(ay[Math.floor(ay.length*.15)]||9999)+(ty.length?6:0));
  return{k:decide(tr.slice(0,cov?20:5).map(r=>r.primaryGenreName||''),ar.map(r=>r.primaryGenreName||''),year<9999?year:0,txt,pace,t,cov),cov,g:tr[0]?.primaryGenreName||ar[0]?.primaryGenreName||'',year,pace}
