@@ -358,7 +358,7 @@ function choose(L,o){
  const net=dur-gaps.reduce((n,[p,q])=>n+q-p,0);
  // letra hecha para este mismo video
  const own=G.find(g=>g!==base&&Math.abs(D(g)-dur)<=2&&Math.abs(D(g)-bd)>3&&(()=>{const d=shift(base[0].l,g[0].l);return d!=null&&d>.7&&d<=dur-bd+3})());
- if(gaps.length&&Math.abs(net-bd)<=7)return res(base,bd,gaps,'partes sin música',true);
+ if(gaps.length&&net<=bd+4&&net>=bd-12)return res(base,bd,gaps,'partes sin música',true);
  if(own)return res(own,dur,[],'letra del video',true);
  if(Math.abs(dur-bd)<=3){
   // dura igual, pero el video arranca con una parte sin música: la canción entra después y se corta al final
