@@ -255,13 +255,15 @@ const vid=u=>(u.match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live|v)\/)([\w-]{
 const JUNK=/\s*\b(official\s*)?(music\s*video|lyrics?\s*video|performance\s*video|dance\s*practice|visuali[sz]er|video\s*oficial|audio\s*oficial|official\s*(video|audio|mv|m\/v|lyrics?)|m\/v|mv|lyrics?|letra)\b.*$/i;
 function songOf(title,author){
  const ch=author.replace(/\s*-\s*Topic$|VEVO$|\s*official.*$/i,'').replace(/([a-z])([A-Z])/g,/VEVO$/i.test(author)?'$1 $2':'$&').trim();
+ {const p=title.split(/\s+[|｜]\s+/);if(p.length>1&&nz(p[0])===nz(ch)&&!/\s[-–—]\s/.test(title))title=p[0]+' - '+p[1]}
+ title=title.replace(/[\p{Extended_Pictographic}\uFE0F]/gu,' ').replace(/#(?=[\p{L}])/gu,'').trim();if(!/\s[-–—]\s/.test(title))title=title.replace(/\s_\s?|\)_/g,m=>m[0]===')'?') - ':' - ');
  let t=clean(title.replace(/^\s*[[(【][^\])】]*[\])】]\s*/,'')).split(/\s+[|｜]\s+/)[0];
  const q=t.match(/^(.*?)\s*['‘“"「]([^'’”"」]+(?:['’][a-z]{1,2}\b[^'’”"」]*)*)['’”"」](?=\s|$)/);
  let a,n;
  if(/ - Topic$/.test(author)){a=ch;n=t}
- else if(q&&q[1]&&!/\s[-–—]\s*$/.test(q[1])){a=q[1];n=q[2]}
+ else if(q&&q[1]){a=q[1].replace(/\s*[-–—:]\s*$/,'');n=q[2]}
  else{const p=t.replace(JUNK,'').split(/\s*[–—]\s*|\s+-\s+/);if(p.length>1&&p[1]){a=p[0];n=p.slice(1).join(' - ').replace(/^['‘“"]|['’”"]$/g,'')}else{a=ch;n=p[0]||t}}
- return{a:bare(a).replace(/\s*[-–—]\s*$/,''),n:n.trim(),ch,t:bare(t.replace(JUNK,''))};
+ n=n.split(/\s+\/\s+/)[0].replace(/^\s*[-–—]\s*/,'');return{a:bare(a).replace(/\s*[-–—]\s*$/,''),A:a,n:n.trim(),ch,t:bare(t.replace(JUNK,''))};
 }
 let api;const getApi=()=>api||=new Promise((ok,no)=>{if(window.YT?.Player)return ok();window.onYouTubeIframeAPIReady=ok;const x=document.createElement('script');x.src='https://www.youtube.com/iframe_api';x.onerror=()=>{api=null;no(Error('bloqueado'))};document.head.append(x);setTimeout(()=>no(Error('bloqueado')),12000)});
 const ytOff=()=>{if(ytOn){yt.stopVideo?.()}ytOn=false;ytState=-1;$('tv').hidden=true;R.classList.remove('yt','art');$('art').classList.remove('on');vidNow='';segs=[];skipTo=0;calOpen=false;$('cal').hidden=true};
@@ -281,7 +283,7 @@ async function putYT(){
   for(let i=0;i<25;i++){d=yt.getVideoData?.()||{};if(d.title&&d.video_id===id&&yt.getDuration())break;await new Promise(z=>setTimeout(z,160))}
   if(me!==turnY||!ytOn)return;
   if(!d.title){$('ymsg').textContent='Escribe el título y el artista, y toca Buscar letra.';stat('Escribe abajo el título y el artista.');return}
-  const x=songOf(d.title,d.author||'');$('name').textContent=d.title;$('track').value=x.n;$('artist').value=x.a;alts=[{track_name:x.n,artist_name:x.ch},{q:x.t}];
+  const x=songOf(d.title,d.author||'');$('name').textContent=d.title;$('track').value=x.n;$('artist').value=x.a;alts=[{q:x.t}];songX=x;
   $('name').textContent=d.title;$('ymsg').textContent='Video: '+d.title;find();
  };
  cbReady=got;ytOn=true;
@@ -295,7 +297,7 @@ async function putYT(){
    $('ymsg').textContent='YouTube no deja usar ese video fuera de su página. Prueba con otro de la misma canción.';
    stat('YouTube no deja usar ese video aquí. ',l,' y pega el nuevo enlace.')}}});
 }
-let cbReady=()=>{},again=null,alts=[];
+let cbReady=()=>{},again=null,alts=[],songX=null;
 $('put').onclick=putYT;$('link').onkeydown=e=>{if(e.key==='Enter')putYT()};
 $('link').onpaste=()=>setTimeout(()=>{if(vid($('link').value))putYT()});
 const bare=n=>n.replace(/\s*[([][^)\]]*[)\]]/g,' ').replace(/\s+/g,' ').trim()||n;
@@ -325,7 +327,13 @@ const med=a=>{const b=[...a].sort((x,y)=>x-y);return b[b.length>>1]};
 function shift(A,B){const m=new Map();for(const l of B)if(l.s){const k=nz(l.s);m.set(k,m.has(k)?null:l.t)}
  const d=[];for(const l of A){const v=l.s&&m.get(nz(l.s));if(v!=null)d.push(v-l.t)}
  if(d.length<4)return null;const c=med(d);return d.filter(x=>Math.abs(x-c)<1).length>=d.length*.6?c:null}
-function rate(x,t,a,title){
+// Un mismo nombre puede venir en dos idiomas: «체포하겠어 (You're Under Arrest)», «aespa エスパ»
+const variants=n=>{const o=new Set(),add=z=>{z=(z||'').replace(/^[\s\-–—,.:]+|[\s\-–—,:]+$/g,'');if(nz(z).length>1&&!/^(feat|ft|prod|with|narr|video|official)\b/i.test(z))o.add(z)};
+ n=(n||'').replace(/\s*[([]\s*(feat|ft|prod|with|narr|de)\b[^)\]]*[)\]]?/gi,'');add(n);add(bare(n));for(const m of n.matchAll(/[([]([^)\]]+)[)\]]/g))add(m[1]);
+ if(/[a-z]/i.test(n)&&/[^\u0000-\u024f\u2000-\u206f]/.test(n)){add(bare(n).replace(/[^\u0000-\u024f\u2000-\u206f]+/g,' '));add(bare(n).replace(/[a-z\u00c0-\u024f]+/gi,' '))}
+ return[...o]};
+const rate=(x,o)=>{let m=-9;for(const t of o.ts)for(const a of o.as)m=Math.max(m,rate1(x,t,a,o.title));return m};
+function rate1(x,t,a,title){
  const T=nz(x.trackName),t1=nz(t),t2=nz(bare(t)),T2=nz(bare(x.trackName||'')),A=nz(x.artistName),a1=nz(a),a2=nz(bare(a));let p=0;
  if(T===t1||T===t2)p+=5;else if(T2===t2)p+=4;else if(t2.length>2&&(T.includes(t2)||(T2.length>3&&t2.includes(T2))))p+=2;else return-9;
  if(a2){if(A===a1||A===a2)p+=4;else if(A&&(A.includes(a2)||a2.includes(A)))p+=3;
@@ -335,7 +343,7 @@ function rate(x,t,a,title){
 // Elige letra y calcula cómo calza con el video. gaps = partes sin música.
 function choose(L,o){
  const{t,a,title,dur}=o,gaps=o.gaps||[];
- let C=L.map(x=>({x,p:rate(x,t,a,title),l:parse(x.syncedLyrics)})).filter(c=>c.p>=2&&c.l.filter(z=>z.s).length>3);
+ let C=L.map(x=>({x,p:rate(x,o),l:parse(x.syncedLyrics)})).filter(c=>c.p>=2&&c.l.filter(z=>z.s).length>3);
  if(!C.length)return null;
  // descarta las que duran menos que su propia letra (etiquetas malas)
  const good=C.filter(c=>c.x.duration>30&&c.l[c.l.length-1].t<=c.x.duration+3);if(good.length)C=good;
@@ -346,6 +354,7 @@ function choose(L,o){
  const D=g=>med(g.map(c=>c.x.duration)),best=(g,d)=>[...g].sort((x,y)=>(y.p-x.p)||(Math.abs(x.x.duration-d)-Math.abs(y.x.duration-d))||y.l.length-x.l.length)[0];
  const base=G[0],bd=D(base),res=(g,d,gp,how,sure)=>({c:best(g,d),gaps:gp,how,sure,song:d,all:C.map(c=>c.x)});
  if(!dur)return res(base,bd,[],'sin duración',false);
+ const lead=gaps[0]&&gaps[0][0]===0?gaps[0][1]:0;if(Math.abs(dur-bd)<=3&&lead<=3)return res(base,bd,[],'misma duración',true);
  const net=dur-gaps.reduce((n,[p,q])=>n+q-p,0);
  // letra hecha para este mismo video
  const own=G.find(g=>g!==base&&Math.abs(D(g)-dur)<=2&&Math.abs(D(g)-bd)>3&&(()=>{const d=shift(base[0].l,g[0].l);return d!=null&&d>.7&&d<=dur-bd+3})());
@@ -364,10 +373,17 @@ async function getGaps(id,dur){
   const g=(await r.json()).filter(x=>x.actionType==='skip'&&x.votes>=0&&(!dur||!x.videoDuration||Math.abs(x.videoDuration-dur)<4)).map(x=>x.segment).sort((x,y)=>x[0]-y[0]),m=[];
   for(const[p,q]of g){const z=m[m.length-1];if(z&&p<=z[1]+.5)z[1]=Math.max(z[1],q);else m.push([p<1?0:p,q])}return m}catch{return[]}}
 async function lookup(o,more=[]){
- const{t,a}=o,seen=new Map();let r=null;
- for(const q of [{track_name:t,...(a&&{artist_name:a})},{track_name:bare(t),...(a&&{artist_name:bare(a)})},{q:(bare(t)+' '+bare(a)).trim()},...more,{track_name:bare(t)}]){
-  const k=JSON.stringify(q);if(seen.has(k))continue;seen.set(k,await ask(q));
-  const all=[...new Map([...seen.values()].flat().map(x=>[x.id??x,x])).values()];r=choose(all,o);if(r&&(r.sure||seen.size>2)&&r.c.p>=6)break}
+ const seen=new Map(),ex=o.x||{};o.ts=[...new Set([o.t,...variants(o.t)])];o.as=[...new Set([...variants(o.a),...variants(ex.A)])];if(!o.as.length)o.as=[o.a||''];
+ const Q=[{track_name:o.t,...(o.a&&{artist_name:o.a})}];
+ for(const t of o.ts.slice(1,5))Q.push({track_name:t,artist_name:o.as[0]});
+ for(const a of o.as.slice(1,4))Q.push({track_name:bare(o.t),artist_name:a});
+ Q.push({q:(bare(o.t)+' '+o.as[0]).trim()});if(ex.ch&&!o.as.some(a=>nz(a)===nz(ex.ch))){const c=variants(ex.ch);if(!/\b(records?|music|entertainment|labels?|1thek|tv|channel)\b/i.test(ex.ch)){o.as.push(...c);Q.push({track_name:bare(o.t),artist_name:c[0]||ex.ch})}}
+ Q.push(...more);if(o.ts.length)Q.push({track_name:bare(o.t)});
+ let r=null;
+ for(const q of Q){const k=JSON.stringify(q).toLowerCase();if(seen.has(k)||seen.size>(o.swap?1:7))continue;seen.set(k,await ask(q));
+  const all=[...new Map([...seen.values()].flat().map(x=>[x.id??x,x])).values()];r=choose(all,o)if(r&&r.c.p>=6&&(r.sure||seen.size>2))break}
+ // «Título - Artista» al revés
+ if(!r&&!o.swap&&o.a&&o.t){const z=await lookup({...o,t:o.a,a:o.t,x:null,swap:1});if(z&&z.c.p>=8)return z}
  return r}
 window.Letras={songOf,lookup,getGaps};
 let vidNow='',tune={};try{tune=JSON.parse(localStorage.ritmo||'{}')}catch{}
@@ -378,7 +394,7 @@ async function find(){
  say('Buscando la letra…');stat('Buscando la letra…');$('find').disabled=true;segs=[];
  try{
   const dur=demo?0:au.duration||0,gaps=ytOn&&vidNow?await getGaps(vidNow,dur):[];
-  const o={t,a,title,dur,gaps},R=await lookup(o,alts);
+  const o={t,a,title,dur,gaps,x:ytOn&&songX&&songX.n===t?songX:null},R=await lookup(o,alts);
   if(me!==job)return;
   if(!R){say('No hay letra con tiempos para esa canción. Revisa el título y el artista, o pega el texto y márcala a mano.');stat('No encontré la letra. Revisa el título y el artista abajo.');return}
   let hand=false;
