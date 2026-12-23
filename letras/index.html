@@ -109,7 +109,7 @@ button:disabled{opacity:.45;cursor:default}
 #seek{flex:1 1 140px;height:44px;accent-color:var(--acc)}
 #name{margin:4px 0 0;font-size:14px;overflow-wrap:anywhere}
 </style>
-<div id="stage"><div id="art" aria-hidden="true"><div></div></div><div id="scene" aria-hidden="true"></div><div id="sky" aria-hidden="true"></div><div id="fly" aria-hidden="true"></div><h1 id="ttl">Letras en ventanitas</h1><div id="wins" aria-live="off"></div><div id="stat" class="w" role="status" hidden><header><i></i><i></i><i></i></header><p></p></div><div id="tv" hidden><div id="ytp"></div></div><div id="cal" hidden><p>Toca justo cuando canten:<b id="calt"></b></p><div class="row"><button id="calok" class="main">¡Ahora!</button><button id="calnext">Otra frase</button><button id="calno">Cerrar</button></div></div><button id="here2" hidden>Cuadrar ritmo</button><button id="exit">Salir</button></div>
+<div id="stage"><div id="art" aria-hidden="true"><div></div></div><div id="scene" aria-hidden="true"></div><div id="sky" aria-hidden="true"></div><div id="fly" aria-hidden="true"></div><h1 id="ttl">Letras en ventanitas</h1><div id="wins" aria-live="off"></div><div id="stat" class="w" role="status" hidden><header><i></i><i></i><i></i></header><p></p></div><div id="tv" hidden><div id="ytp"></div></div><div id="cal" hidden><p>Toca justo cuando canten:<b id="calt"></b></p><div class="row"><button id="calok" class="main">¡Ahora!</button><button id="calnext">Otra frase</button><button id="calno">Listo</button></div></div><button id="here2" hidden>Cuadrar ritmo</button><button id="exit">Salir</button></div>
 <div id="bar">
  <div class="row"><button id="play" class="main">Reproducir</button><input id="seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Posición de la canción"><span id="clock">0:00</span><button id="big">Pantalla completa</button><button id="here" hidden>Cuadrar ritmo</button><label>Estilo <select id="mood"></select></label></div>
  <div class="row" id="tap" hidden style="margin-top:10px"><button id="mark" class="main" style="flex:1 1 200px;min-height:64px">Marcar línea</button><button id="undo">Deshacer</button><button id="stop">Cancelar</button></div>
@@ -205,7 +205,7 @@ const plain=()=>$('lrc').value.split(/\r?\n/).map(l=>l.replace(/\[[^\]]*\]/g,'')
 function save(){try{localStorage.letras=JSON.stringify({l:$('lrc').value,t:$('track').value,a:$('artist').value,off,max:$('max').value,mood:$('mood').value,demo})}catch{}}
 function setText(v){$('lrc').value=v;readText()}
 function readText(){
- lines=parse($('lrc').value);shown='';$('wins').replaceChildren();const n=lines.filter(l=>l.s).length,p=plain().length;
+ lines=parse($('lrc').value);pts=[];shown='';$('wins').replaceChildren();const n=lines.filter(l=>l.s).length,p=plain().length;
  $('lmsg').textContent=n?`${n} líneas con tiempo. Lista para reproducir.`:p?`${p} líneas sin tiempo. Toca «Marcar tiempos a mano».`:'';
  $('sync').disabled=!p;save();
 }
@@ -298,6 +298,10 @@ function sparks(e){
 // Partes sin música del video: el tiempo de la canción se detiene en ellas.
 let segs=[];
 const songT=v=>{let t=v;for(const[a,b]of segs){if(v>=b)t-=b-a;else if(v>a)t-=v-a}return t};
+let pts=[],cover=false;
+const warp=t=>{const n=pts.length;if(!n)return t;const[a,z]=[pts[0],pts[n-1]],k=z[0]-a[0]>20?Math.max(.8,Math.min(1.25,(z[1]-a[1])/(z[0]-a[0]))):1;
+ if(t<=a[0])return a[1]-(a[0]-t)*k;if(t>=z[0])return z[1]+(t-z[0])*k;
+ for(let i=1;i<n;i++)if(t<=pts[i][0]){const p=pts[i-1],q=pts[i];return p[1]+(t-p[0])*(q[1]-p[1])/(q[0]-p[0])}return t};
 const inGap=v=>segs.find(([a,b])=>v>=a&&v<b);
 function draw(){
  const T=au.currentTime,D=au.duration;
@@ -306,7 +310,7 @@ function draw(){
  if(tap){const k='t'+tap.k;if(k!==shown){shown=k;W.replaceChildren();if(tap.k>0)W.append(win(0,tap.l[tap.k-1],false));
    const n=win(3,tap.l[tap.k]||'Listo',true,1);W.append(n)}}
  else{
-  let i=-1;const S=songT(T)-off+.12,gap=inGap(T);if(!gap||gap[0]>1)while(i+1<lines.length&&lines[i+1].t<=S)i++;
+  let i=-1;const S=songT(T)-off+.12,gap=inGap(T);if(!gap||gap[0]>1)while(i+1<lines.length&&warp(lines[i+1].t)<=S)i++;
   const max=Math.min(+$('max').value,ytOn&&innerWidth<600?3:9),key=i+'|'+max;
   if(key!==shown){shown=key;
    // una línea vacía en el LRC limpia la pantalla
@@ -435,7 +439,7 @@ function rate1(x,t,a,title){
  const T=nz(x.trackName),t1=nz(t),t2=nz(bare(t)),T2=nz(bare(x.trackName||'')),A=nz(x.artistName),a1=nz(a),a2=nz(bare(a));let p=0;
  if(T===t1||T===t2)p+=5;else if(T2===t2)p+=4;else if(t2.length>2&&(T.includes(t2)||(T2.length>3&&t2.includes(T2))))p+=2;else return-9;
  if(a2){if(A===a1||A===a2)p+=4;else if(A&&(A.includes(a2)||a2.includes(A)))p+=3;
-  else if(a.split(/\s*(?:,|&|\bx\b|\bfeat\.?|\bft\.?|\by\b|\band\b)\s*/i).some(z=>nz(z).length>1&&A.includes(nz(z))))p+=2;else p-=5}
+  else if(a.split(/\s*(?:,|&|\bx\b|\bfeat\.?|\bft\.?|\by\b|\band\b)\s*/i).some(z=>nz(z).length>1&&A.includes(nz(z))))p+=2;else if(a.split(/\s+/).some(w=>nz(w).length>=6&&(x.artistName||'').split(/\s+/).some(v=>nz(v)===nz(w))))p+=1.5;else p-=5}
  const V=vers(title),X=vers(x.trackName+' '+(x.albumName||''));for(const v of X)if(!V.has(v))p-=4;for(const v of V)if(!X.has(v))p-=.5;
  return p}
 // Elige letra y calcula cómo calza con el video. gaps = partes sin música.
@@ -480,12 +484,24 @@ async function lookup(o,more=[]){
  let r=null;
  for(const q of Q){const k=JSON.stringify(q).toLowerCase();if(seen.has(k)||seen.size>(o.swap?1:7))continue;seen.set(k,await ask(q));
   const all=[...new Map([...seen.values()].flat().map(x=>[x.id??x,x])).values()];r=choose(all,o);if(r&&r.c.p>=6&&(r.sure||seen.size>2))break}
+ const pool=[...new Map([...seen.values()].flat().map(x=>[x.id??x,x])).values()];
  // «Título - Artista» al revés
  if(!r&&!o.swap&&o.a&&o.t){const z=await lookup({...o,t:o.a,a:o.t,x:null,swap:1});if(z&&z.c.p>=8)return z}
+ if(!r&&!o.swap)r=coverOf(pool,o);
  return r}
+// Si nadie subió la letra de este cantante, sirve la de otra versión: mismas frases, otros tiempos.
+// Solo si varios artistas comparten la misma letra (así no se cuela otra canción con igual título).
+function coverOf(L,o){
+ const T=new Set(o.ts.map(nz).filter(t=>t.length>=8)),C=L.filter(x=>T.has(nz(bare(x.trackName)))).map(x=>{const l=parse(x.syncedLyrics);return{x,l,p:5,k:new Set(l.filter(z=>z.s).map(z=>nz(z.s)))}}).filter(c=>c.k.size>5);
+ const like=(a,b)=>{let n=0;for(const k of a.k)if(b.k.has(k))n++;return n/Math.min(a.k.size,b.k.size)>.45},G=[];
+ for(const c of C){const g=G.find(g=>like(c,g[0]));g?g.push(c):G.push([c])}
+ const who=g=>new Set(g.map(c=>nz(c.x.artistName).slice(0,8))).size;G.sort((a,b)=>who(b)-who(a));
+ if(!G[0]||who(G[0])<2)return null;
+ const c=[...G[0]].sort((a,b)=>Math.abs(a.x.duration-(o.dur||0))-Math.abs(b.x.duration-(o.dur||0)))[0];
+ return{c,gaps:o.gaps||[],how:'otra voz',sure:false,cover:true,song:c.x.duration,all:G[0].map(c=>c.x)}}
 window.Letras={songOf,lookup,getGaps,moodOf,setMood,parse,MOOD};
 let vidNow='',tune={};try{tune=JSON.parse(localStorage.ritmo||'{}')}catch{}
-const keep=()=>{const k=vidNow||$('name').textContent;if(k){tune[k]=off;try{localStorage.ritmo=JSON.stringify(tune)}catch{}}};
+const keep=()=>{const k=vidNow||$('name').textContent;if(k){tune[k]={o:off,p:pts};try{localStorage.ritmo=JSON.stringify(tune)}catch{}}};
 async function find(){
  const me=++job,t=$('track').value=clean($('track').value),a=$('artist').value.trim(),title=$('name').textContent;
  if(!t){say('Escribe el título de la canción.');$('track').focus();return}
@@ -494,11 +510,11 @@ async function find(){
   const dur=demo?0:au.duration||0,gaps=ytOn&&vidNow?await getGaps(vidNow,dur):[];
   const o={t,a,title,dur,gaps,x:ytOn&&songX&&songX.n===t?songX:null},R=await lookup(o,alts);
   if(me!==job)return;
-  if(!R){say('No hay letra con tiempos para esa canción. Revisa el título y el artista, o pega el texto y márcala a mano.');stat('No encontré la letra. Revisa el título y el artista abajo.');return}
+  if(!R){say('No hay letra con tiempos para esa canción. Revisa el título y el artista, o pega el texto y márcala a mano.');goMood(a,t,[]);stat('Nadie ha subido la letra con tiempos de esta canción. Puedes pegarla abajo y tocar «Marcar tiempos a mano».');return}
   let hand=false;
-  const use=(x,R2)=>{endTap();demo=false;segs=R2?R2.gaps:gaps;off=tune[vidNow||title]||0;showOff();setText(x.syncedLyrics);goMood(a||x.artistName,t,lines);const ok=R2?.sure||off;
+  const use=(x,R2)=>{endTap();demo=false;segs=R2?R2.gaps:gaps;const sv0=tune[vidNow||title],mem=typeof sv0==='number'?{o:sv0,p:[]}:sv0;off=mem?.o||0;showOff();setText(x.syncedLyrics);pts=mem?.p||[];cover=!!R2?.cover&&!pts.length;goMood(a||x.artistName,t,lines);const ok=R2?.sure||off||pts.length;
    if(ytOn&&segs[0]&&segs[0][0]===0&&au.paused&&au.currentTime<1)skipTo=segs[0][1]-.4;
-   stat(ok?'Letra lista. Toca para reproducir.':'Letra lista. Este video tiene partes extra: toca «Cuadrar ritmo» y sigue la voz.');if(!ok)calOpen=true};
+   stat(ok?'Letra lista. Toca para reproducir.':cover?'Usé la letra de la versión de '+x.artistName+'. Al reproducir, toca «¡Ahora!» en cada frase para seguir a este cantante.':'Letra lista. Si la notas corrida, toca «Cuadrar ritmo».');if(!ok&&(cover||R2&&dur-R2.song>6))calOpen=true};
   use(R.c.x,R);
   again=ytOn&&!dur?async()=>{if(!hand&&me===job){const d=au.duration||0,R3=await lookup({...o,dur:d,gaps:await getGaps(vidNow,d)},alts);if(R3&&me===job&&!hand)use(R3.c.x,R3)}}:null;
   say('Letra cargada: '+R.c.x.trackName+', '+R.c.x.artistName+'. Si no es la correcta, elige otra:');
@@ -519,8 +535,10 @@ async function find(){
 let calOpen=false,ck=0,skipTo=0;
 const sung=()=>lines.map((l,i)=>i).filter(i=>lines[i].s);
 function calShow(k){const S=sung();if(!S.length)return;ck=((k%S.length)+S.length)%S.length;$('calt').textContent=lines[S[ck]].s;$('cal').hidden=false}
-function calStart(){const n=songT(au.currentTime)-off,S=sung();let k=S.findIndex(i=>lines[i].t>n+.8);calShow(k<0?0:k);if(au.paused)go()}
-$('calok').onclick=()=>{off=Math.round((songT(au.currentTime)-.18-lines[sung()[ck]].t)*10)/10;showOff();save();keep();$('cal').hidden=true};
+function calStart(){const n=songT(au.currentTime)-off,S=sung();let k=S.findIndex(i=>warp(lines[i].t)>n+.8);calShow(k<0?0:k);if(au.paused)go()}
+$('calok').onclick=()=>{const t=lines[sung()[ck]].t,v=songT(au.currentTime)-.18;
+ pts=pts.filter(p=>p[0]<t-.01?p[1]<v:p[0]>t+.01&&p[1]>v);pts.push([t,v]);pts.sort((a,b)=>a[0]-b[0]);off=0;showOff();save();keep();
+ if(cover&&ck+1<sung().length)calShow(ck+1);else $('cal').hidden=true};
 $('calnext').onclick=()=>calShow(ck+1);$('calno').onclick=()=>{$('cal').hidden=true};$('cal').onclick=e=>e.stopPropagation();
 $('find').onclick=find;
 $('here').onclick=$('here2').onclick=calStart;
