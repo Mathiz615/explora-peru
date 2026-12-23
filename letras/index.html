@@ -256,7 +256,7 @@ const GEN=[[/lat.*(rock|altern)|(rock|altern).*lat|rock en espa/i,{rock:.65,lati
 const hits=(t,re)=>(t.match(re)||[]).length;
 function decide(tr,ar,year,txt,pace,title,cov){
  const z={},add=(l,w)=>l.forEach(g=>{const m=GEN.find(([re])=>re.test(g));if(m)for(const k in m[1])z[k]=(z[k]||0)+m[1][k]*w/l.length});
- add(tr,cov?4:3);if(!cov&&tr[0])add([tr[0]],2);add(ar,cov?.8:2);
+ add(tr,cov?4:3);if(!cov&&tr[0]){add([tr[0]],2);}add(ar,cov?.8:2);if(!cov&&tr[0]&&!/rock|metal|punk|altern/i.test(tr[0])&&z.rock)z.rock*=.4;
  const n=Math.max(8,txt.split('\n').length),love=hits(txt,/\b(love\w*|amor\w*|heart|coraz[oó]n|kiss\w*|bes[oa]\w*|darling|te amo|te quiero|forever|sweet\w*|romeo|juliet|princess)\b|사랑|좋아/gi)/n,sad=hits(txt,/\b(cry\w*|crie\w*|tears?|l[aá]grim\w*|llor\w*|lonely|alone|soledad|sad\w*|trist\w*|goodbye|adi[oó]s|hurt\w*|dolor|broken?|miss you|olvid\w*|sorry|perd[ií]\w*|die|morir\w*|rain|lost|gone|never find)\b|눈물|안녕/gi)/n;
  if(/christmas|navidad|santa claus|jingle|xmas|noel|noche de paz|silent night|villancic|burrito sabanero|campana sobre|크리스마스/i.test(title)||hits(txt,/christmas|navidad|santa|jingle|xmas|bel[eé]n/gi)>=3)return'navidad';
  if(z.latin){const old=year&&year<=1996;if(old)z.bolero=(z.bolero||0)+z.latin*1.2;else if(pace<1.7||sad>.12)z.bolero=(z.bolero||0)+z.latin*.8;else{z.pop=(z.pop||0)+z.latin*.8}delete z.latin}
@@ -275,7 +275,7 @@ async function moodOf(a,t,L){
  const mine=r=>{const n=nz(r.artistName);return key&&(n===key||n.includes(key)||key.includes(n))},T=nz(bare(t));
  let tr=x.filter(r=>mine(r)&&(nz(r.trackName).includes(T)||T.includes(nz(bare(r.trackName))))),ar=y.filter(mine);
  // cover: manda el género de la canción original, no el del cantante
- let cov=false;if(!tr.length&&T.length>=6){const o=(await itu({term:bare(t),limit:40})).filter(r=>nz(bare(r.trackName))===T&&!/child|infantil|karaoke|tribut|fitness/i.test(r.primaryGenreName+r.artistName+r.collectionName)),old=Math.min(...o.map(r=>+(r.releaseDate||'9').slice(0,4)));if(new Set(o.map(r=>nz(r.artistName))).size>2&&old<Math.min(9999,...ar.map(r=>+(r.releaseDate||'9999').slice(0,4)))-2){tr=o;cov=true}}
+ let cov=false;if(!tr.length&&ar.length&&T.length>=6){const o=(await itu({term:bare(t),limit:40})).filter(r=>nz(bare(r.trackName))===T&&!/child|infantil|karaoke|tribut|fitness/i.test(r.primaryGenreName+r.artistName+r.collectionName)),old=Math.min(...o.map(r=>+(r.releaseDate||'9').slice(0,4)));if(new Set(o.map(r=>nz(r.artistName))).size>2&&old<Math.min(9999,...ar.map(r=>+(r.releaseDate||'9999').slice(0,4)))-2){tr=o;cov=true}}
  const yr=l=>l.map(r=>+(r.releaseDate||'').slice(0,4)).filter(n=>n>1920).sort((p,q)=>p-q),ty=yr(tr),ay=yr(ar);
  const year=Math.min(ty[0]||9999,cov?9999:(ay[Math.floor(ay.length*.15)]||9999)+(ty.length?6:0));
  return{k:decide(tr.slice(0,cov?20:5).map(r=>r.primaryGenreName||''),ar.map(r=>r.primaryGenreName||''),year<9999?year:0,txt,pace,t,cov),cov,g:tr[0]?.primaryGenreName||ar[0]?.primaryGenreName||'',year,pace}
