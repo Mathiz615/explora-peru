@@ -1,14 +1,23 @@
 <!DOCTYPE html>
-<html lang="es" data-wall="noche"><head><meta charset="utf-8">
+<html lang="es" data-mood="kpop"><head><meta charset="utf-8">
 <title>Letras en ventanitas</title>
 <meta name="claude:search" content="Reproductor de canciones que muestra la letra en ventanitas de escritorio que van apareciendo al ritmo de la música. La persona pega un enlace de YouTube o sube un audio, la letra con tiempos se busca sola en LRCLIB (o se pega o se marca a mano) y le da play. Fondo de colores vivos con ventanas blancas estilo computadora retro. También: karaoke, lyrics video, visor de letras sincronizadas.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--wall:#f2543d;--hill:#ffb3c7;--glow:#fff3b0;--ink:#24102b;--paper:#fff;--acc:#ffe14d}
-:root[data-wall=noche]{--wall:#2b1250;--hill:#ff74a8;--glow:#ff7fd0}
-:root[data-wall=lima]{--wall:#ffd43b;--hill:#ff7a45}
-:root[data-wall=mar]{--wall:#0f8b8d;--hill:#ffd9a0}
+:root{--wall:#2b1250;--hill:#ff74a8;--glow:#ff7fd0;--font:"IBM Plex Sans";--rad:12px;--bw:2px;--line:var(--ink);--slow:1}
+[data-mood=bolero]{--wall:#3c0a14;--hill:#ecd5a8;--glow:#ffcf70;--ink:#33101a;--acc:#e0b04a;--font:"Playfair Display";--rad:4px;--line:#c9973a;--slow:1.9}
+[data-mood=ranchera]{--wall:#d9501e;--hill:#f3b04c;--glow:#ffe08a;--ink:#3a1709;--acc:#ffd23f;--font:"Rye";--rad:5px;--slow:1.4}
+[data-mood=tropical]{--wall:#0a8f8a;--hill:#ffdf7e;--glow:#fff08a;--ink:#0b3a45;--acc:#ff8a3d;--font:"Lilita One";--rad:18px;--slow:.85}
+[data-mood=urbano]{--wall:#0b0a14;--hill:#b8f04a;--glow:#9dff3c;--ink:#101018;--acc:#b8ff3c;--font:"Anton";--rad:3px;--line:#9dff3c;--slow:.8}
+[data-mood=rock]{--wall:#160606;--hill:#dcd5cb;--glow:#ff3b23;--ink:#140a0a;--acc:#ff4a2e;--font:"Oswald";--rad:0px;--bw:3px;--slow:.6}
+[data-mood=electro]{--wall:#0c0630;--hill:#7ff3ff;--glow:#2ff3ff;--ink:#120a3c;--acc:#ff5bd8;--font:"Orbitron";--rad:2px;--line:#2ff3ff;--slow:.7}
+[data-mood=pop]{--wall:#6a3df0;--hill:#ffd84d;--glow:#fff;--ink:#251457;--acc:#ff7a59;--font:"Fredoka";--rad:20px;--bw:3px;--slow:.85}
+[data-mood=dulce]{--wall:#f7a8cf;--hill:#ffe3f0;--glow:#fff;--ink:#6b2350;--acc:#ff9ecb;--font:"Dancing Script";--rad:24px;--slow:1.3}
+[data-mood=melancolia]{--wall:#16263f;--hill:#c3d3e6;--glow:#9cc8ff;--ink:#14233a;--acc:#9fc3ea;--font:"Caveat";--rad:8px;--slow:2}
+[data-mood=soul]{--wall:#2c0f3a;--hill:#e6b8e0;--glow:#ffb25e;--ink:#2a0d38;--acc:#ffb25e;--font:"Righteous";--rad:28px;--slow:1.6}
+[data-mood=navidad]{--wall:#0f2f4a;--hill:#f2f7fb;--glow:#ffe38a;--ink:#13344a;--acc:#ff5a4f;--font:"Mountains of Christmas";--rad:12px;--slow:1.2}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--hill);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:"Pixelify Sans","IBM Plex Sans",sans-serif;line-height:1.05;margin:0}
@@ -25,18 +34,17 @@ button:disabled{opacity:.45;cursor:default}
 #stage{position:relative;height:clamp(340px,62svh,680px);background:var(--wall);overflow:hidden;cursor:pointer}
 #stage::before{content:"";position:absolute;width:150%;aspect-ratio:2.4;left:-30%;top:66%;border-radius:50%;background:var(--hill);animation:hill 9s ease-in-out infinite alternate}
 #stage h1{position:absolute;left:16px;top:16px;font-size:clamp(32px,6vw,52px);color:var(--paper);max-width:7em}
-.w{position:absolute;width:max-content;max-width:min(78%,400px);min-width:150px;background:var(--b,#fff);color:var(--c,var(--ink));border:2px solid var(--ink);border-radius:12px;box-shadow:5px 6px 0 #0006;opacity:.82;transition:opacity .4s;animation:var(--in,pop) .5s cubic-bezier(.2,1.5,.4,1),float var(--d,5s) ease-in-out var(--l,0s) infinite alternate}
-.w::before{content:"";position:absolute;inset:-2px;border-radius:12px;box-shadow:0 0 24px 6px var(--g,var(--glow));opacity:.25;z-index:-1;pointer-events:none}
-.w header{display:flex;align-items:center;gap:6px;height:22px;padding:0 9px;background:var(--h,var(--acc));border-bottom:2px solid var(--ink);border-radius:9px 9px 0 0}
+.w{position:absolute;width:max-content;max-width:min(78%,400px);min-width:150px;background:var(--b,#fff);color:var(--c,var(--ink));border:var(--bw) solid var(--line);border-radius:var(--rad);box-shadow:5px 6px 0 #0006;opacity:.82;transition:opacity .4s;animation:var(--in,pop) calc(.5s*var(--slow)) cubic-bezier(.2,var(--spring,1.5),.4,1),float calc(var(--d,5s)*var(--slow)) ease-in-out var(--l,0s) infinite alternate}
+.w::before{content:"";position:absolute;inset:-2px;border-radius:var(--rad);box-shadow:0 0 24px 6px var(--g,var(--glow));opacity:.25;z-index:-1;pointer-events:none}
+.w header{display:flex;align-items:center;gap:6px;height:22px;padding:0 9px;background:var(--h,var(--acc));border-bottom:var(--bw) solid var(--line);border-radius:calc(var(--rad) - 3px) calc(var(--rad) - 3px) 0 0}
 .w header i{width:9px;height:9px;border-radius:50%;border:2px solid var(--ink);background:#fff}
 .w header svg{margin-left:auto;width:13px;height:13px;fill:var(--ink);animation:beat .6s ease-in-out infinite alternate}
-.w p{margin:0;padding:14px 18px 17px;font-size:clamp(17px,2.2vw,23px);line-height:1.25;font-weight:600;text-align:center;overflow-wrap:anywhere;text-wrap:balance}
+.w p{margin:0;padding:14px 18px 17px;font-size:clamp(17px,2.2vw,23px);line-height:1.25;font-family:var(--font),"IBM Plex Sans",system-ui,sans-serif;font-weight:var(--fw,600);text-align:center;overflow-wrap:anywhere;text-wrap:balance;text-transform:var(--tt,none);zoom:var(--fz,1)}
 .w.now{opacity:1}.w.now p{font-size:clamp(23px,3.4vw,36px);padding:18px 22px 22px}
 .w.now::before{box-shadow:0 0 18px 4px #fff,0 0 64px 20px var(--g,var(--glow));animation:glow .7s ease-in-out infinite alternate}
 .w b{display:inline-block;font-weight:inherit;white-space:pre-wrap}
-.w.now b{animation:word .42s cubic-bezier(.2,1.7,.4,1) var(--t) backwards}
+.w.now b{animation:var(--word,word) calc(.42s*var(--slow)) cubic-bezier(.2,var(--spring,1.7),.4,1) var(--t) backwards}
 .w.out{animation:out .45s ease-in forwards;pointer-events:none}
-.k1{--h:#ff8fc4;--g:#ff5fae}.k2{--h:#8fe3ff;--g:#4fc8ff}.k3{--h:#c7a6ff;--g:#a06bff}.k4{--b:#24102b;--c:#fff;--h:#ffe14d;--g:#ffe14d}.k5{--h:#a8f0c0;--g:#5fe39a}
 @keyframes pop{0%{scale:.3;opacity:0}}
 @keyframes drop{0%{scale:.8 1.3;opacity:0;margin-top:-90px}}
 @keyframes left{0%{opacity:0;margin-left:-160px;rotate:-14deg}}
@@ -52,10 +60,33 @@ button:disabled{opacity:.45;cursor:default}
 @keyframes spark{to{transform:translate(var(--x),var(--y)) scale(0) rotate(180deg);opacity:0}}
 @keyframes kick{0%{transform:scale(1.13)}100%{transform:scale(1.06)}}
 @keyframes hill{from{transform:translateX(-2%) rotate(-1deg)}to{transform:translateX(3%) rotate(1.5deg)}}
-#art{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity 1s}#art.on{opacity:1}
+#art{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity 1s}#art.on{opacity:var(--art,.3)}[data-mood=kpop]{--art:1}
 #art div{position:absolute;inset:-8%;background-size:cover;background-position:center;filter:blur(26px) saturate(1.5) brightness(.6);transform:scale(1.06)}
 #art.a div{animation:kick .7s ease-out}#art.b div{animation:kick .701s ease-out}
-.art #stage::before{opacity:.35}
+.art[data-mood=kpop] #stage::before{opacity:.35}
+[data-mood=bolero]{--fw:700;--spring:1;--word:soft;--fz:1.02}[data-mood=melancolia]{--fw:700;--spring:1;--word:soft;--fz:1.25}[data-mood=soul]{--fw:400;--spring:1.1;--word:soft}
+[data-mood=dulce]{--fw:700;--fz:1.2}[data-mood=ranchera]{--fw:400;--fz:.94}[data-mood=tropical],[data-mood=urbano]{--fw:400}[data-mood=urbano]{--tt:uppercase;--word:slam;--spring:1}[data-mood=rock]{--fw:700;--tt:uppercase;--word:slam;--spring:1}[data-mood=electro]{--fw:700;--fz:.88}[data-mood=navidad]{--fw:700;--fz:1.15}
+@keyframes soft{0%{opacity:0;filter:blur(5px);transform:translateY(.25em)}}
+@keyframes slam{0%{opacity:0;transform:scale(2.4)}60%{transform:scale(.92)}}
+@keyframes fade{0%{opacity:0;translate:var(--tx) calc(var(--ty) + 30px)}}
+@keyframes shake{0%{opacity:0;scale:1.7}40%{scale:.95;margin-left:-9px}60%{margin-left:9px}80%{margin-left:-5px}}
+@keyframes glitch{0%{opacity:0;clip-path:inset(45% 0 45% 0);margin-left:-26px}35%{clip-path:inset(10% 0 60% 0);margin-left:20px}65%{clip-path:inset(40% 0 5% 0);margin-left:-9px}100%{clip-path:inset(-80px)}}
+@keyframes fall{0%{transform:translate(0,0) rotate(0);opacity:0}8%{opacity:.95}90%{opacity:.8}100%{transform:translate(var(--sw,60px),var(--r)) rotate(260deg);opacity:0}}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes grid{to{background-position:0 48px}}
+@keyframes rain{to{background-position:-120px 600px,-80px 420px}}
+@keyframes lamp{0%,92%,96%{opacity:1}94%,98%{opacity:.35}}
+@keyframes sway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+@keyframes thump{to{transform:scale(1.04)}}
+#scene{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#scene>*{position:absolute}#scene .L{left:-1%;bottom:0}#scene .R{right:-1%;bottom:0}#scene svg{display:block;height:clamp(150px,min(42svh,34vw + 60px),340px);width:auto;transform-origin:50% 100%}
+#scene .top{left:0;right:0;top:0;height:64px;background-repeat:repeat-x}
+[data-mood=rock] .w{box-shadow:7px 7px 0 var(--glow);clip-path:none}[data-mood=urbano] .w,[data-mood=electro] .w{box-shadow:0 0 0 1px #0008,0 0 16px var(--g,var(--glow))}
+[data-mood=bolero] .w{outline:1px solid #c9973a;outline-offset:4px;box-shadow:0 12px 26px #0009}[data-mood=melancolia] .w{backdrop-filter:blur(6px);box-shadow:0 10px 24px #0007}
+[data-mood=dulce] .w{box-shadow:0 8px 20px #c9508b55}[data-mood=soul] .w{box-shadow:0 10px 26px #0008}
+[data-mood=bolero] #sky,[data-mood=tropical] #sky,[data-mood=rock] #sky,[data-mood=melancolia] #sky,[data-mood=urbano] #sky{display:none}
+[data-mood=bolero] #stage::before,[data-mood=urbano] #stage::before,[data-mood=rock] #stage::before,[data-mood=electro] #stage::before,[data-mood=pop] #stage::before,[data-mood=melancolia] #stage::before,[data-mood=soul] #stage::before{display:none}
+#mood{width:auto;min-height:44px;color:var(--ink);font-size:16px}#bar label{display:flex;align-items:center;gap:8px}
 #sky,#fly{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #sky i{position:absolute;width:var(--s);height:var(--s);background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:star var(--d) ease-in-out var(--l) infinite alternate}
 #fly svg{position:absolute;bottom:-40px;width:var(--s);height:var(--s);fill:var(--f);animation:rise var(--d) linear var(--l) infinite}
@@ -78,9 +109,9 @@ button:disabled{opacity:.45;cursor:default}
 #seek{flex:1 1 140px;height:44px;accent-color:var(--acc)}
 #name{margin:4px 0 0;font-size:14px;overflow-wrap:anywhere}
 </style>
-<div id="stage"><div id="art" aria-hidden="true"><div></div></div><div id="sky" aria-hidden="true"></div><div id="fly" aria-hidden="true"></div><h1 id="ttl">Letras en ventanitas</h1><div id="wins" aria-live="off"></div><div id="stat" class="w" role="status" hidden><header><i></i><i></i><i></i></header><p></p></div><div id="tv" hidden><div id="ytp"></div></div><div id="cal" hidden><p>Toca justo cuando canten:<b id="calt"></b></p><div class="row"><button id="calok" class="main">¡Ahora!</button><button id="calnext">Otra frase</button><button id="calno">Cerrar</button></div></div><button id="here2" hidden>Cuadrar ritmo</button><button id="exit">Salir</button></div>
+<div id="stage"><div id="art" aria-hidden="true"><div></div></div><div id="scene" aria-hidden="true"></div><div id="sky" aria-hidden="true"></div><div id="fly" aria-hidden="true"></div><h1 id="ttl">Letras en ventanitas</h1><div id="wins" aria-live="off"></div><div id="stat" class="w" role="status" hidden><header><i></i><i></i><i></i></header><p></p></div><div id="tv" hidden><div id="ytp"></div></div><div id="cal" hidden><p>Toca justo cuando canten:<b id="calt"></b></p><div class="row"><button id="calok" class="main">¡Ahora!</button><button id="calnext">Otra frase</button><button id="calno">Cerrar</button></div></div><button id="here2" hidden>Cuadrar ritmo</button><button id="exit">Salir</button></div>
 <div id="bar">
- <div class="row"><button id="play" class="main">Reproducir</button><input id="seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Posición de la canción"><span id="clock">0:00</span><button id="big">Pantalla completa</button><button id="here" hidden>Cuadrar ritmo</button></div>
+ <div class="row"><button id="play" class="main">Reproducir</button><input id="seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Posición de la canción"><span id="clock">0:00</span><button id="big">Pantalla completa</button><button id="here" hidden>Cuadrar ritmo</button><label>Estilo <select id="mood"></select></label></div>
  <div class="row" id="tap" hidden style="margin-top:10px"><button id="mark" class="main" style="flex:1 1 200px;min-height:64px">Marcar línea</button><button id="undo">Deshacer</button><button id="stop">Cancelar</button></div>
  <p id="name">Demo con frases inventadas. Carga tu canción abajo.</p>
 </div>
@@ -123,10 +154,9 @@ input[type=range]{accent-color:var(--ink);width:100%}#bar input{width:auto}
  <label class="f" id="ol" style="margin-top:0">Adelantar o atrasar la letra</label>
  <div class="row" style="margin-top:0" role="group" aria-labelledby="ol"><button id="early">Antes</button><span id="off">0.0 s</span><button id="late">Después</button></div>
  <label class="f" for="max">Ventanas a la vez: <span id="maxv">4</span></label><input id="max" type="range" min="1" max="7" value="4">
- <label class="f" for="wall">Fondo</label><select id="wall"><option value="">Rojo</option><option value="noche" selected>Noche</option><option value="lima">Amarillo</option><option value="mar">Mar</option></select>
  <p>Si la letra no cae justo, toca «Cuadrar ritmo». Tu ajuste queda guardado para ese video.</p>
  <p>Para grabarlo como video, usa pantalla completa y la grabación de pantalla de tu equipo.</p>
-<p style="font-size:14px">Letras: <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a>. Partes sin música de los videos: <a href="https://sponsor.ajay.app" target="_blank" rel="noopener">SponsorBlock</a>, CC BY-NC-SA 4.0.</p>
+<p style="font-size:14px">Letras: <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a>. Género: iTunes. Partes sin música de los videos: <a href="https://sponsor.ajay.app" target="_blank" rel="noopener">SponsorBlock</a>, CC BY-NC-SA 4.0.</p>
 </section>
 </main>
 <audio id="au" preload="auto"></audio>
@@ -172,21 +202,89 @@ function parse(txt){
  return out.sort((a,b)=>a.t-b.t);
 }
 const plain=()=>$('lrc').value.split(/\r?\n/).map(l=>l.replace(/\[[^\]]*\]/g,'').trim()).filter(Boolean);
-function save(){try{localStorage.letras=JSON.stringify({l:$('lrc').value,t:$('track').value,a:$('artist').value,off,max:$('max').value,wall:$('wall').value,demo})}catch{}}
+function save(){try{localStorage.letras=JSON.stringify({l:$('lrc').value,t:$('track').value,a:$('artist').value,off,max:$('max').value,mood:$('mood').value,demo})}catch{}}
 function setText(v){$('lrc').value=v;readText()}
 function readText(){
  lines=parse($('lrc').value);shown='';$('wins').replaceChildren();const n=lines.filter(l=>l.s).length,p=plain().length;
  $('lmsg').textContent=n?`${n} líneas con tiempo. Lista para reproducir.`:p?`${p} líneas sin tiempo. Toca «Marcar tiempos a mano».`:'';
  $('sync').disabled=!p;save();
 }
-const ICON=['M12 21S3 14.5 3 8.5A4.7 4.7 0 0 1 12 6a4.7 4.7 0 0 1 9 2.5C21 14.5 12 21 12 21z','M12 1l3 7.5 8 .6-6.200 5.200 2 7.900L12 18l-6.800 4.200 2-7.900L1 9.100l8-.6z','M9 3v11.300A3.800 3.800 0 1 0 11.500 18V8H19V3z'];
-const svg=(n,st)=>`<svg viewBox="0 0 24 24"${st?` style="${st}"`:''}><path d="${ICON[n%3]}"/></svg>`;
-const PX=[.08,.92,.5,.12,.88,.3,.75],PY=[.06,.6,.32,.96,.18,.78,.46],ENT=['pop','left','drop','right','spin'];
+const ICON={heart:'M12 21S3 14.5 3 8.5A4.7 4.7 0 0 1 12 6a4.7 4.7 0 0 1 9 2.5C21 14.5 12 21 12 21z',star:'M12 1l3 7.5 8 .6-6.200 5.200 2 7.900L12 18l-6.800 4.200 2-7.900L1 9.100l8-.6z',note:'M9 3v11.300A3.800 3.800 0 1 0 11.500 18V8H19V3z',petal:'M12 2c6 4 8 9 5 14-2 4-8 5-11 1C2 12 6 6 12 2z',leaf:'M3 21C2 10 9 3 21 3c0 12-7 19-16 16l5-7-7 9z',flake:'M11 1h2v8l7-4 1 2-7 4 7 4-1 2-7-4v9h-2v-9l-7 4-1-2 7-4-7-4 1-2 7 4z',bolt:'M14 1L4 14h6l-2 9 12-14h-7z',dia:'M12 2l8 10-8 10L4 12z',sq:'M4 6h16v12H4z',drop:'M12 2c5 7 7 10 7 13a7 7 0 0 1-14 0c0-3 2-6 7-13z',flower:'M12 8a4 4 0 1 1 4 4 4 4 0 1 1-4 4 4 4 0 1 1-4-4 4 4 0 1 1 4-4z',crown:'M2 19L1 6l6 5 5-8 5 8 6-5-1 13z'};
+const svg=(n,st)=>`<svg viewBox="0 0 24 24"${st?` style="${st}"`:''}><path d="${ICON[n]}"/></svg>`;
+const sv=(w,h,x)=>`<svg viewBox="0 0 ${w} ${h}">${x}</svg>`;
+const bgu=x=>`url('data:image/svg+xml,${encodeURIComponent(x)}')`;
+const speaker=(c,g)=>sv(200,330,`<g style="animation:thump .5s ease-in-out infinite alternate;transform-origin:100px 330px"><rect x="14" y="8" width="172" height="322" fill="${c}" stroke="${g}" stroke-width="4"/>${[[100,72,40],[100,220,72]].map(([x,y,q])=>`<circle cx="${x}" cy="${y}" r="${q}" fill="#0a0a0a" stroke="${g}" stroke-width="5"/><circle cx="${x}" cy="${y}" r="${q*.62}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${q*.25}" fill="${g}"/>`).join('')}</g>`);
+const palm=sv(260,420,`<path d="M128 420c-6-110-2-190 22-270l16 5c-20 80-20 160-10 265z" fill="#5b3a21"/><g style="animation:sway 4s ease-in-out infinite alternate;transform-origin:158px 150px" fill="#06594f">${[-150,-115,-75,-35,5,35].map((a,i)=>`<path d="M158 152q62-46 138 8q-76-16-138-8z" transform="rotate(${a} 158 152)" fill="${i%2?'#0b7a63':'#06594f'}"/>`).join('')}</g>`);
+const pine=sv(220,360,`<rect x="98" y="310" width="24" height="50" fill="#5a3520"/>${[[110,20,60],[110,90,80],[110,170,102]].map(([x,y,q],i)=>`<path d="M${x} ${y}L${x+q} ${y+140}H${x-q}z" fill="${['#1f7a55','#18694a','#125a3e'][i]}"/>`).join('')}<path d="M110 0l7 17 18 1-14 12 5 18-16-10-16 10 5-18-14-12 18-1z" fill="#ffe38a"/>${[[92,110],[128,130],[74,190],[112,205],[146,200],[50,275],[92,288],[134,280],[170,290]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="8" fill="${['#ff5a4f','#ffe38a','#7fd3ff'][i%3]}" style="animation:star ${.6+i%4*.3}s infinite alternate;transform-origin:${x}px ${y}px"/>`).join('')}`);
+const cloud=(o)=>sv(320,150,`<g fill="#fff" opacity="${o}"><circle cx="80" cy="100" r="58"/><circle cx="150" cy="74" r="70"/><circle cx="228" cy="96" r="60"/><rect x="24" y="96" width="262" height="60" rx="28"/></g>`);
+// Cada estilo: nombre, fuente, colores de ventana [fondo,texto,barra,brillo], iconos, entradas y escenario
+const MOOD={
+ kpop:{n:'K-pop y anime',p:[['#fff','#24102b','#ffe14d','#ff7fd0'],['#fff','#24102b','#ff8fc4','#ff5fae'],['#fff','#24102b','#8fe3ff','#4fc8ff'],['#fff','#24102b','#c7a6ff','#a06bff'],['#24102b','#fff','#ffe14d','#ffe14d'],['#fff','#24102b','#a8f0c0','#5fe39a']],i:['heart','star','note'],f:['#ff8fc4','#ffe14d','#8fe3ff','#c7a6ff'],e:['pop','left','drop','right','spin'],s:''},
+ bolero:{n:'Balada romántica',w:'Playfair+Display:ital,wght@0,700;1,700',p:[['#fbf1dc','#4a1220','#d9ab4e','#ffcf70'],['#5c1220','#fbe6bd','#d9ab4e','#ff9d6b'],['#f5e2bf','#4a1220','#b9853a','#ffcf70']],i:['petal','petal','heart'],f:['#b3162f','#d9334c','#8c1026'],down:1,e:['fade'],
+  s:`<div style="inset:0;background:repeating-linear-gradient(90deg,#4d0c19 0 18px,#6e1426 30px,#8a1c31 42px,#5a0f1e 60px,#4d0c19 72px)"></div><div style="inset:0;background:radial-gradient(ellipse 60% 75% at 50% 42%,#ffdf9a66,#0000 70%),linear-gradient(#0000 60%,#1c040add)"></div><div style="left:0;right:0;bottom:0;height:13%;background:linear-gradient(#8a5426,#4a260f)"></div><div class="top" style="height:78px;background-size:180px 78px;background-image:${bgu('<svg xmlns="http://www.w3.org/2000/svg" width="180" height="78"><path d="M0 0h180v18q-90 90-180 0z" fill="#7a1528"/><path d="M0 18q90 90 180 0" fill="none" stroke="#d9ab4e" stroke-width="5"/><circle cx="0" cy="18" r="9" fill="#d9ab4e"/><circle cx="180" cy="18" r="9" fill="#d9ab4e"/></svg>')}"></div><div class="L">${sv(170,430,'<path d="M80 150h10v262H80z" fill="#c9973a"/><path d="M30 430q55-34 110 0z" fill="#8f6420"/><rect x="42" y="14" width="86" height="138" rx="43" fill="#e6d3a0" stroke="#8f6420" stroke-width="6"/><path d="M46 52h78M44 74h82M44 96h82M46 118h78" stroke="#8f6420" stroke-width="6"/><path d="M85 16v134" stroke="#8f6420" stroke-width="8"/>')}</div><div class="R">${sv(200,300,'<path d="M110 300C104 230 96 190 104 130" stroke="#2f5a2c" stroke-width="9" fill="none"/><path d="M104 220q-60-6-70-46 60-6 70 46zM106 190q50-14 62-52-56 2-62 52z" fill="#3b7036"/><circle cx="104" cy="84" r="58" fill="#a3122b"/><path d="M104 40q44 14 38 58-26 40-70 22-28-40 32-80z" fill="#c91f3c"/><path d="M104 60q26 10 20 36-18 20-40 8-12-26 20-44z" fill="#e8506a"/>')}</div>`},
+ ranchera:{n:'Ranchera y country',w:'Rye',p:[['#fff1d2','#3a1709','#d9501e','#ffe08a'],['#3a1709','#ffe6b0','#ffd23f','#ffb13f'],['#ffe0a3','#3a1709','#1f8a70','#ffe08a']],i:['star','flower','note'],f:['#ffe08a','#ff5a7a','#fff1d2','#1f8a70'],e:['drop','fade','left','right'],
+  s:`<div style="inset:0;background:linear-gradient(#5e1f4e,#c23a2c 38%,#f28a2e 66%,#ffd06a)"></div><div style="left:50%;top:34%;width:min(60vw,360px);aspect-ratio:1;margin-left:calc(min(60vw,360px)/-2);border-radius:50%;background:#ffd98a;opacity:.85"></div><div class="top" style="height:58px;background-size:210px 58px;background-image:${bgu('<svg xmlns="http://www.w3.org/2000/svg" width="210" height="58"><path d="M0 3h210" stroke="#3a1709" stroke-width="3"/>'+['#ff4f79','#ffd23f','#1fa98a'].map((c,i)=>`<path d="M${i*70+5} 4h60v40l-10 10-10-10-10 10-10-10-10 10-10-10z" fill="${c}"/><circle cx="${i*70+35}" cy="24" r="8" fill="#c23a2c"/><path d="M${i*70+15} 14h8v8h-8zM${i*70+47} 14h8v8h-8z" fill="#c23a2c"/>`).join('')+'</svg>')}"></div><div class="L" style="z-index:1">${sv(190,340,'<path d="M78 340V60a22 22 0 0 1 44 0v280zM78 220H40a20 20 0 0 1-20-20v-60a15 15 0 0 1 30 0v46h28zM122 190h30v-66a15 15 0 0 1 30 0v80a20 20 0 0 1-20 20h-40z" fill="#1c5c43"/><path d="M100 60v280" stroke="#0f4431" stroke-width="5"/>')}</div><div class="R" style="z-index:1">${sv(190,360,'<g style="animation:sway 3s ease-in-out infinite alternate;transform-origin:95px 360px"><path d="M84 20h22v170H84z" fill="#4a2410"/><path d="M76 4h38v34H76z" fill="#2e1408"/><path d="M95 160c48 0 52 44 40 62 34 20 34 130-40 130S21 242 55 222c-12-18-8-62 40-62z" fill="#a85a1c" stroke="#5a2a0c" stroke-width="6"/><circle cx="95" cy="236" r="24" fill="#2e1408"/><path d="M68 306h54v10H68z" fill="#2e1408"/><path d="M89 20v288M95 20v288M101 20v288" stroke="#ffe6b0" stroke-width="1.500"/></g>')}</div>`},
+ tropical:{n:'Cumbia, salsa y tropical',w:'Lilita+One',p:[['#fff','#0b3a45','#ff8a3d','#ffd23f'],['#ff5f6d','#fff','#ffe14d','#ff5f6d'],['#ffe14d','#0b3a45','#17b890','#fff08a'],['#17b890','#fff','#ffe14d','#6dffd0']],i:['flower','sq','note','leaf'],f:['#ff5f6d','#ffe14d','#fff','#ff8a3d','#8dff9a'],down:1,e:['pop','left','right','spin','drop'],
+  s:`<div style="inset:0;background:linear-gradient(#ff7a4d,#ffb84d 40%,#26c0b0 41%,#0a8f8a)"></div><div style="left:50%;top:14%;width:min(52vw,300px);aspect-ratio:1;margin-left:calc(min(52vw,300px)/-2);border-radius:50%;background:#ffef9a"></div><div class="L" style="left:-6%">${palm}</div><div class="R" style="right:-6%;transform:scaleX(-1)">${palm}</div>`},
+ urbano:{n:'Urbano, reguetón y rap',w:'Anton',p:[['#0c0c14','#fff','#9dff3c','#9dff3c'],['#0c0c14','#fff','#ff3cac','#ff3cac'],['#0c0c14','#fff','#3cc8ff','#3cc8ff'],['#9dff3c','#0c0c14','#0c0c14','#9dff3c']],i:['crown','bolt','dia'],f:['#9dff3c','#ff3cac','#3cc8ff'],e:['shake','left','right'],
+  s:`<div style="inset:0;background:radial-gradient(ellipse 70% 55% at 22% 18%,#ff3cac55,#0000),radial-gradient(ellipse 70% 55% at 82% 30%,#3c6bff55,#0000),linear-gradient(#0b0a14,#1d1030)"></div><div style="left:0;right:0;bottom:0;height:46%;background:repeat-x bottom/520px 100% ${bgu('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" preserveAspectRatio="none">'+[[0,90,80],[80,30,70],[150,130,60],[210,60,90],[300,10,60],[360,110,90],[450,50,70]].map(([x,y,w],k)=>`<path d="M${x} ${y}h${w}v300h-${w}z" fill="${k%2?'#120c22':'#0a0716'}"/>`+Array.from({length:24},(_,i)=>(i*7+k*5)%5<2?`<path d="M${x+10+i%3*(w-20)/3} ${y+16+Math.floor(i/3)*26}h9v11h-9z" fill="${['#ffe27a','#ff3cac','#3cc8ff'][(i+k)%3]}"/>`:'').join('')).join('')+'</svg>')}"></div><div class="L">${speaker('#15121f','#ff3cac')}</div><div class="R">${speaker('#15121f','#3cc8ff')}</div>`},
+ rock:{n:'Rock y metal',w:'Oswald:wght@700',p:[['#120a0a','#fff','#ff4a2e','#ff3b23'],['#f3ece2','#140a0a','#140a0a','#ff3b23'],['#ff4a2e','#140a0a','#140a0a','#ff8a5c']],i:['bolt','star','bolt'],f:['#ff4a2e','#ffb03b','#fff'],e:['shake','drop','shake'],
+  s:`<div style="left:-50%;top:-60%;width:200%;height:220%;background:repeating-conic-gradient(#2a0808 0 8deg,#7a140c 8deg 16deg);animation:turn 60s linear infinite"></div><div style="inset:0;background:radial-gradient(circle at 50% 45%,#ff5a2e44,#160606e6 72%)"></div><div class="L">${speaker('#1a1414','#ff4a2e')}</div><div class="R">${speaker('#1a1414','#ff4a2e')}</div>`},
+ electro:{n:'Electrónica y dance',w:'Orbitron:wght@700',p:[['#120a3ce6','#d9fbff','#2ff3ff','#2ff3ff'],['#2a0a4ce6','#ffe0fa','#ff5bd8','#ff5bd8'],['#0a2a4ce6','#e6ffd9','#a6ff5b','#a6ff5b']],i:['dia','sq','bolt'],f:['#2ff3ff','#ff5bd8','#a6ff5b'],e:['glitch','glitch','pop'],
+  s:`<div style="inset:0;background:linear-gradient(#0c0630,#4a0f7a 48%,#ff5bd8 60%,#0c0630 60.500%)"></div><div style="left:50%;top:22%;width:min(56vw,300px);aspect-ratio:1;margin-left:calc(min(56vw,300px)/-2);border-radius:50%;background:repeating-linear-gradient(#0000 0 14px,#4a0f7a 14px 19px),linear-gradient(#ffe14d,#ff3cac)"></div><div style="left:-60%;right:-60%;top:60%;bottom:-40%;background:linear-gradient(#2ff3ff 2px,#0000 2px) 0 0/48px 48px,linear-gradient(90deg,#2ff3ff 2px,#0000 2px) 50% 0/48px 48px,#0c0630;transform:perspective(220px) rotateX(58deg);transform-origin:50% 0;animation:grid .9s linear infinite"></div>`},
+ pop:{n:'Pop',w:'Fredoka:wght@600',p:[['#fff','#251457','#ff7a59','#ffd84d'],['#ffd84d','#251457','#ff4f8b','#fff'],['#37d6c0','#251457','#fff','#8dfff0'],['#ff4f8b','#fff','#ffd84d','#ff9cc0']],i:['star','note','dia'],f:['#ffd84d','#fff','#37d6c0','#ff4f8b'],e:['pop','drop','spin','left','right'],
+  s:`<div style="left:-50%;top:-60%;width:200%;height:220%;background:repeating-conic-gradient(#6a3df0 0 10deg,#8a5cff 10deg 20deg);animation:turn 50s linear infinite"></div><div style="inset:0;background:radial-gradient(circle at 50% 45%,#ff9cf055,#3a12a899 85%)"></div><div style="right:7%;top:0">${sv(150,250,'<path d="M75 0v96" stroke="#fff" stroke-width="3"/><circle cx="75" cy="160" r="66" fill="#d9d0ff"/>'+Array.from({length:49},(_,i)=>{const x=i%7,y=Math.floor(i/7),px=15+x*17.5,py=100+y*17.5;return Math.hypot(px+8-75,py+8-160)<60?`<path d="M${px} ${py}h15v15h-15z" fill="${['#fff','#b7a4ff','#ffd84d','#ff9cc0','#8dfff0'][(i*3+y)%5]}" style="animation:star ${.5+i%5*.25}s infinite alternate;transform-origin:${px+7}px ${py+7}px"/>`:''}).join(''))}</div>`},
+ dulce:{n:'Romántica y dulce',w:'Dancing+Script:wght@700',p:[['#fffafd','#8a2a63','#ffb3d6','#fff'],['#ffe3f1','#8a2a63','#d3b0ff','#ffd1ea'],['#f3e6ff','#6a2f8a','#ffcf8a','#fff']],i:['heart','heart','star','flower'],f:['#ff6fae','#fff','#ffb3d6','#c79bff'],e:['pop','fade','drop'],
+  s:`<div style="inset:0;background:linear-gradient(#b69cff,#f7a8cf 52%,#ffd9c2)"></div><div style="left:-22%;right:-22%;top:16%;aspect-ratio:2;border-radius:50% 50% 0 0/100% 100% 0 0;background:radial-gradient(ellipse 50% 100% at 50% 100%,#0000 76%,#fff6a3aa 76.500% 80%,#ffb3a3aa 80.500% 84%,#ff9ccdaa 84.500% 88%,#c79bffaa 88.500% 92%,#0000 92.500%)"></div><div class="L" style="left:-4%;bottom:2%">${cloud(.95).replace('<svg','<svg style="height:clamp(80px,13vw,150px)"')}</div><div class="R" style="right:-4%;bottom:5%">${cloud(.9).replace('<svg','<svg style="height:clamp(80px,13vw,150px)"')}</div>`},
+ melancolia:{n:'Triste y acústica',w:'Caveat:wght@700',p:[['#e9f1fbd9','#14233a','#9fc3ea','#9cc8ff'],['#1d3556d9','#e6f0ff','#7ea6d6','#9cc8ff']],i:['drop','drop','note'],f:['#9fc3ea','#cfe2fa'],down:1,e:['fade'],
+  s:`<div style="inset:0;background:linear-gradient(#0f1c33,#24405f 62%,#0e1a2c 62%,#1b3049)"></div><div class="L" style="left:4%;animation:lamp 7s infinite">${sv(170,440,'<path d="M80 90h10v350H80z" fill="#0a1220"/><path d="M85 96V60q0-24 40-24" stroke="#0a1220" stroke-width="9" fill="none"/><path d="M104 36h44l10 34H94z" fill="#0a1220"/><path d="M96 70h60l30 370H20z" fill="#ffe3a0" opacity=".16"/><ellipse cx="126" cy="74" rx="28" ry="8" fill="#ffe9b8"/>')}</div><div style="inset:-20%;background:linear-gradient(100deg,#0000 48%,#cfe2fa55 49% 50%,#0000 51%) 0 0/60px 150px,linear-gradient(100deg,#0000 48%,#cfe2fa33 49% 50%,#0000 51%) 20px 40px/40px 105px;animation:rain 1.600s linear infinite"></div>`},
+ soul:{n:'R&B, soul y jazz',w:'Righteous',p:[['#fff0dc','#2a0d38','#ffb25e','#ffb25e'],['#4a1a5e','#ffe6c7','#ff7a8a','#ff9fd0'],['#ffcf8f','#2a0d38','#7a2f9a','#ffcf8f']],i:['note','note','star'],f:['#ffb25e','#ff9fd0','#e6b8e0'],e:['fade','left','right'],
+  s:`<div style="inset:0;background:linear-gradient(#1a0826,#4a1a5e 60%,#a83a6a)"></div><div style="right:12%;top:8%;width:clamp(90px,15vw,170px);aspect-ratio:1;border-radius:50%;background:#ffe3b0;box-shadow:0 0 70px 24px #ffb25e66"></div><div class="L" style="left:-5%;bottom:-6%"><div style="width:clamp(150px,27vw,300px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#2a0d38 0 5%,#ffb25e 5.500% 20%,#0000 20.500%),conic-gradient(#fff3 0 6%,#0000 14% 48%,#fff3 54%,#0000 62%),repeating-radial-gradient(#120518 0 3px,#24102f 3px 6px);animation:turn 5s linear infinite"></div></div>`},
+ navidad:{n:'Navidad',w:'Mountains+of+Christmas:wght@700',p:[['#fff','#13344a','#ff5a4f','#ffe38a'],['#c9302c','#fff','#ffe38a','#ff8f86'],['#1f7a55','#fff','#ffe38a','#8df0c0']],i:['flake','flake','star'],f:['#fff','#dff2ff'],down:1,e:['drop','pop','fade'],
+  s:`<div style="inset:0;background:linear-gradient(#0a1f38,#1d4a6e 70%,#4a7fa0)"></div><div class="top" style="height:52px;background-size:240px 52px;background-image:${bgu('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="52"><path d="M0 4q60 44 120 0t120 0" fill="none" stroke="#1f7a55" stroke-width="5"/>'+[[22,20,'#ff5a4f'],[60,30,'#ffe38a'],[98,20,'#7fd3ff'],[142,20,'#8df0a0'],[180,28,'#ff5a4f'],[218,20,'#ffe38a']].map(([x,y,c])=>`<ellipse cx="${x}" cy="${y+8}" rx="6" ry="9" fill="${c}"/>`).join('')+'</svg>')}"></div><div class="L" style="z-index:1">${pine}</div><div class="R" style="z-index:1;right:-3%">${pine}</div>`}
+};
+let mood='',autoMood='kpop';const fontsIn=new Set();
+function setMood(k,quiet){
+ autoMood=quiet?autoMood:k;const pick=$('mood').value;if(pick&&!quiet)k=pick;if(k===mood)return;mood=k;const M=MOOD[k];R.dataset.mood=k;
+ if(M.w&&!fontsIn.has(k)){fontsIn.add(k);const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+M.w+'&display=swap';document.head.append(l)}
+ $('scene').innerHTML=M.s;const n=M.down?22:16;
+ $('fly').innerHTML=Array.from({length:n},(_,i)=>svg(M.i[i%M.i.length],`left:${(i*37+5)%97}%;--s:${12+i*7%4*6}px;--f:${M.f[i%M.f.length]};--sw:${(i%5-2)*50}px;--l:-${i*1.7%13}s;--r:1000px;`+(M.down?`top:-40px;bottom:auto;animation-name:fall;--d:calc(${7+i*5%7}s*var(--slow))`:`--d:calc(${7+i*5%6}s*var(--slow))`))).join('');
+ $('wins').replaceChildren();shown='';
+}
+// Decide el estilo por género (iTunes), época y ánimo de la letra
+const GEN=[[/boler|balad|ballad/i,{bolero:1}],[/mexican|ranch|mariachi|norte[nñ]|banda|corrido|regional/i,{ranchera:1}],[/country|americana/i,{ranchera:.6,dulce:.25,pop:.15}],[/tropical|salsa|cumbia|mereng|bachat|reggae(?!t)|caribe|carib|brazil|brasil|samba|afro|soca/i,{tropical:1}],[/urban|reggaet|reguet|hip.?hop|rap|trap/i,{urbano:1}],[/soft rock|adult/i,{melancolia:.5,pop:.5}],[/rock|metal|punk|grunge/i,{rock:1}],[/k-?pop|j-?pop|anime|kore|japan|mandop|cantop/i,{kpop:1}],[/dance|electr[oó]|house|techno|disco|trance|edm/i,{electro:1}],[/r&b|soul|jazz|blues|funk|vocal|easy|swing/i,{soul:1}],[/altern|indie|singer|songwriter|cantautor|folk|acoust|ac[uú]st/i,{melancolia:.7,pop:.3}],[/holiday|christmas|navid|festiv/i,{pop:.3}],[/pop latino|latin pop|^latin|latina|latino/i,{latin:1}],[/pop/i,{pop:1}]];
+const hits=(t,re)=>(t.match(re)||[]).length;
+function decide(tr,ar,year,txt,pace,title){
+ const z={},add=(l,w)=>l.forEach(g=>{const m=GEN.find(([re])=>re.test(g));if(m)for(const k in m[1])z[k]=(z[k]||0)+m[1][k]*w/l.length});
+ add(tr,3);add(ar,2);
+ const n=Math.max(8,txt.split('\n').length),love=hits(txt,/\b(love\w*|amor\w*|heart|coraz[oó]n|kiss\w*|bes[oa]\w*|darling|te amo|te quiero|forever|sweet\w*|romeo|juliet|princess)\b|사랑|좋아/gi)/n,sad=hits(txt,/\b(cry\w*|crie\w*|tears?|l[aá]grim\w*|llor\w*|lonely|alone|soledad|sad\w*|trist\w*|goodbye|adi[oó]s|hurt\w*|dolor|broken?|miss you|olvid\w*|sorry|perd[ií]\w*|die|morir\w*|rain|lost|gone|never find)\b|눈물|안녕/gi)/n;
+ if(/christmas|navidad|santa claus|jingle|xmas|noel|noche de paz|silent night|villancic|burrito sabanero|campana sobre|크리스마스/i.test(title)||hits(txt,/christmas|navidad|santa|jingle|xmas|bel[eé]n/gi)>=3)return'navidad';
+ if(z.latin){const old=year&&year<=1996;if(old)z.bolero=(z.bolero||0)+z.latin*1.2;else if(pace<1.7||sad>.12)z.bolero=(z.bolero||0)+z.latin*.8;else{z.pop=(z.pop||0)+z.latin*.8}delete z.latin}
+ if(z.bolero&&pace>2.6)z.bolero*=.7;
+ if(z.pop){const p=z.pop;if(sad>.09&&pace<2&&sad>=love*.6){z.melancolia=(z.melancolia||0)+p*.8;z.pop=p*.4}else if(love>.13){z.dulce=(z.dulce||0)+p*.8;z.pop=p*.4}}
+ if(z.ranchera&&z.dulce&&!tr.some(g=>/mexican|ranch|regional/i.test(g))&&love>.1&&(z.pop||0)+(z.melancolia||0)>.2){z.dulce+=z.ranchera*.8;z.ranchera*=.4}
+ if(z.melancolia&&!tr.some(g=>/folk|singer|cantautor/i.test(g))&&pace>2.700&&sad<.05){z.pop=(z.pop||0)+z.melancolia*.7;z.melancolia*=.5}
+ const best=Object.entries(z).sort((a,b)=>b[1]-a[1])[0];if(best)return best[0];
+ if(/[\uac00-\ud7a3\u3040-\u30ff]/.test(txt))return'kpop';
+ return sad>.1?'melancolia':love>.12?'dulce':'pop'}
+const itu=async(q)=>{try{const x=await fetch('https://itunes.apple.com/search?media=music&entity=song&country=US&'+new URLSearchParams(q),{signal:AbortSignal.timeout?.(7000)});return x.ok?(await x.json()).results:[]}catch{return[]}};
+async function moodOf(a,t,L){
+ const key=nz(bare(a)),txt=L.map(l=>l.s).join('\n').toLowerCase(),S=L.filter(l=>l.s),span=S.length>3?S.reduce((n,l,i)=>n+(S[i+1]?Math.min(6,S[i+1].t-l.t):0),0):0,
+  W=txt.split(/\s+/).length,cj=hits(txt,/[\uac00-\ud7a3\u3040-\u30ff\u4e00-\u9fff]/g),pace=span?(W+cj*.25)/span:2;
+ const [x,y]=await Promise.all([itu({term:bare(a)+' '+bare(t),limit:15}),itu({term:bare(a),attribute:'artistTerm',limit:60})]);
+ const mine=r=>{const n=nz(r.artistName);return key&&(n===key||n.includes(key)||key.includes(n))},T=nz(bare(t));
+ const tr=x.filter(r=>mine(r)&&(nz(r.trackName).includes(T)||T.includes(nz(bare(r.trackName))))),ar=y.filter(mine);
+ const yr=l=>l.map(r=>+(r.releaseDate||'').slice(0,4)).filter(n=>n>1920).sort((p,q)=>p-q),ty=yr(tr),ay=yr(ar);
+ const year=Math.min(ty[0]||9999,(ay[Math.floor(ay.length*.15)]||9999)+(ty.length?6:0));
+ return{k:decide(tr.slice(0,5).map(r=>r.primaryGenreName||''),ar.map(r=>r.primaryGenreName||''),year<9999?year:0,txt,pace,t),g:tr[0]?.primaryGenreName||ar[0]?.primaryGenreName||'',year,pace}
+}
+let mjob=0;async function goMood(a,t,L){const me=++mjob;const m=await moodOf(a,t,L);if(me===mjob){setMood(m.k);$('mood').options[0].textContent='Automático: '+MOOD[m.k].n}}
+const PX=[.08,.92,.5,.12,.88,.3,.75],PY=[.06,.6,.32,.96,.18,.78,.46];
 function win(i,text,now,secs){
  const d=document.createElement('div'),h=document.createElement('header'),p=document.createElement('p'),x=PX[i%7],y=PY[i%7];
- d.className='w k'+(i*2+Math.floor(i/6))%6+(now?' now':'');d.dataset.i=i;
- d.style.cssText=`left:calc(14px + (100% - 28px)*${x});top:calc(14px + (100% - 28px)*${y});translate:${-x*100}% ${-y*100}%;z-index:${i+1};--in:${ENT[i%5]};--d:${2.6+i*7%5*.4}s;--l:-${i*13%9*.5}s`;
- h.innerHTML='<i></i><i></i><i></i>'+svg(i);
+ const M=MOOD[mood],c=M.p[(i*2+Math.floor(i/M.p.length))%M.p.length];d.className='w'+(now?' now':'');d.dataset.i=i;
+ d.style.cssText=`left:calc(14px + (100% - 28px)*${x});top:calc(14px + (100% - 28px)*${y});--tx:${-x*100}%;--ty:${-y*100}%;translate:var(--tx) var(--ty);z-index:${i+1};--b:${c[0]};--c:${c[1]};--h:${c[2]};--g:${c[3]};--in:${M.e[i%M.e.length]};--d:${2.6+i*7%5*.4}s;--l:-${i*13%9*.5}s`;
+ h.innerHTML='<i></i><i></i><i></i>'+svg(M.i[i%M.i.length]);
  // las palabras entran una por una durante la frase
  const cjk=!/\s/.test(text)&&/[\u3040-\u30ff\u4e00-\u9fff]/.test(text),W=cjk?[...text]:text.split(/(?<=\s)/),n=W.length,step=Math.min(.32,Math.max(.05,(secs||2.5)*.62/n));
  W.forEach((t,k)=>{const b=document.createElement('b');b.textContent=t;b.style.setProperty('--t',(k*step).toFixed(2)+'s');p.append(b)});
@@ -249,7 +347,7 @@ $('play').onclick=toggle;
 $('stage').onclick=e=>{if(!e.target.closest('button,a,#tv')&&e.target.tagName!=='A'&&!tap)toggle()};
 $('seek').oninput=()=>{if(isFinite(au.duration))au.currentTime=$('seek').value/100*au.duration};
 function full(on){R.classList.toggle('full',on);if(on){R.requestFullscreen?.()?.catch(()=>{});if(au.paused)go()}else if(document.fullscreenElement)document.exitFullscreen()}
-$('big').onclick=()=>full(true);$('exit').onclick=()=>full(false);$('fly').innerHTML=Array.from({length:16},(_,i)=>svg(i,`left:${(i*37+5)%97}%;--s:${14+i*7%4*6}px;--f:${['#ff8fc4','#ffe14d','#8fe3ff','#c7a6ff'][i%4]};--d:${7+i*5%6}s;--l:-${i*1.7%11}s;--r:900px`)).join('');
+$('big').onclick=()=>full(true);$('exit').onclick=()=>full(false);
 document.onfullscreenchange=()=>{if(!document.fullscreenElement)R.classList.remove('full')};
 const vid=u=>(u.match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live|v)\/)([\w-]{11})(?![\w-])/)||u.trim().match(/^([\w-]{11})$/)||[])[1];
 const JUNK=/\s*\b(official\s*)?(music\s*video|lyrics?\s*video|performance\s*video|dance\s*practice|visuali[sz]er|video\s*oficial|audio\s*oficial|official\s*(video|audio|mv|m\/v|lyrics?)|m\/v|mv|lyrics?|letra)\b.*$/i;
@@ -385,7 +483,7 @@ async function lookup(o,more=[]){
  // «Título - Artista» al revés
  if(!r&&!o.swap&&o.a&&o.t){const z=await lookup({...o,t:o.a,a:o.t,x:null,swap:1});if(z&&z.c.p>=8)return z}
  return r}
-window.Letras={songOf,lookup,getGaps};
+window.Letras={songOf,lookup,getGaps,moodOf,setMood,parse,MOOD};
 let vidNow='',tune={};try{tune=JSON.parse(localStorage.ritmo||'{}')}catch{}
 const keep=()=>{const k=vidNow||$('name').textContent;if(k){tune[k]=off;try{localStorage.ritmo=JSON.stringify(tune)}catch{}}};
 async function find(){
@@ -398,7 +496,7 @@ async function find(){
   if(me!==job)return;
   if(!R){say('No hay letra con tiempos para esa canción. Revisa el título y el artista, o pega el texto y márcala a mano.');stat('No encontré la letra. Revisa el título y el artista abajo.');return}
   let hand=false;
-  const use=(x,R2)=>{endTap();demo=false;segs=R2?R2.gaps:gaps;off=tune[vidNow||title]||0;showOff();setText(x.syncedLyrics);const ok=R2?.sure||off;
+  const use=(x,R2)=>{endTap();demo=false;segs=R2?R2.gaps:gaps;off=tune[vidNow||title]||0;showOff();setText(x.syncedLyrics);goMood(a||x.artistName,t,lines);const ok=R2?.sure||off;
    if(ytOn&&segs[0]&&segs[0][0]===0&&au.paused&&au.currentTime<1)skipTo=segs[0][1]-.4;
    stat(ok?'Letra lista. Toca para reproducir.':'Letra lista. Este video tiene partes extra: toca «Cuadrar ritmo» y sigue la voz.');if(!ok)calOpen=true};
   use(R.c.x,R);
@@ -434,12 +532,13 @@ addEventListener('keydown',e=>{if(e.key==='Escape')full(false);if(e.code!=='Spac
 var showOff=()=>{$('off').textContent=(off>0?'+':'')+off.toFixed(1)+' s';shown=''};
 $('early').onclick=()=>{off=Math.round(off*10-2)/10;showOff();save();keep()};$('late').onclick=()=>{off=Math.round(off*10+2)/10;showOff();save();keep()};
 $('max').oninput=()=>{$('maxv').textContent=$('max').value;save()};
-$('wall').onchange=()=>{R.dataset.wall=$('wall').value;save()};
+$('mood').onchange=()=>{const v=$('mood').value;setMood(v||autoMood,true);save()};
 $('track').oninput=$('artist').oninput=save;
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('lrc').value);$('lmsg').textContent='Letra copiada.'}catch{$('lrc').select();$('lmsg').textContent='Selecciona el texto y cópialo.'}};
 $('sky').innerHTML=Array.from({length:34},(_,i)=>`<i style="left:${(i*61.8+7)%98}%;top:${(i*37.3+4)%96}%;--s:${7+i*5%4*5}px;--d:${.9+i*3%5*.35}s;--l:-${i%7*.4}s"></i>`).join('');
+$('mood').innerHTML='<option value="">Automático</option>'+Object.entries(MOOD).map(([k,m])=>`<option value="${k}">${m.n.replace('&','&amp;')}</option>`).join('');
 let s={};try{s=JSON.parse(localStorage.letras||'{}')}catch{}
-if(s.max){$('max').value=s.max;$('maxv').textContent=s.max}if(s.wall!=null){$('wall').value=s.wall;R.dataset.wall=s.wall}
+if(s.max){$('max').value=s.max;$('maxv').textContent=s.max}if(MOOD[s.mood])$('mood').value=s.mood;setMood(MOOD[s.mood]?s.mood:'kpop',true);
 if(s.l&&s.demo===false){demo=false;off=s.off||0;showOff();$('track').value=s.t||'';$('artist').value=s.a||'';setText(s.l);$('name').textContent='Tu letra sigue guardada. Vuelve a elegir el audio.'}
 else{load(demoWav());setText(DEMO);ready.then(()=>{if(demo&&!au.currentTime)au.currentTime=5})}
 draw();
