@@ -381,7 +381,7 @@ async function lookup(o,more=[]){
  Q.push(...more);if(o.ts.length)Q.push({track_name:bare(o.t)});
  let r=null;
  for(const q of Q){const k=JSON.stringify(q).toLowerCase();if(seen.has(k)||seen.size>(o.swap?1:7))continue;seen.set(k,await ask(q));
-  const all=[...new Map([...seen.values()].flat().map(x=>[x.id??x,x])).values()];r=choose(all,o)if(r&&r.c.p>=6&&(r.sure||seen.size>2))break}
+  const all=[...new Map([...seen.values()].flat().map(x=>[x.id??x,x])).values()];r=choose(all,o);if(r&&r.c.p>=6&&(r.sure||seen.size>2))break}
  // «Título - Artista» al revés
  if(!r&&!o.swap&&o.a&&o.t){const z=await lookup({...o,t:o.a,a:o.t,x:null,swap:1});if(z&&z.c.p>=8)return z}
  return r}
