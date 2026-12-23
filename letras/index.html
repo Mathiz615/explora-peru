@@ -316,7 +316,7 @@ $('lrc').oninput=()=>{endTap();demo=false;readText();if(lines.length)stat('Letra
 const stat=(...x)=>{note=x.length>0;$('stat').lastElementChild.replaceChildren(...x)};
 const say=(...x)=>{const p=document.createElement('p');p.append(...x);$('res').replaceChildren(p)};
 let job=0;
-const ask=async q=>{const r=await fetch('https://lrclib.net/api/search?'+new URLSearchParams(q),{signal:AbortSignal.timeout?.(20000)});if(!r.ok)throw Error(r.status);return(await r.json()).filter(x=>x.syncedLyrics&&parse(x.syncedLyrics).length>1)};
+const ask=async(q,n=0)=>{const r=await fetch('https://lrclib.net/api/search?'+new URLSearchParams(q),{signal:AbortSignal.timeout?.(20000)});if(r.status===429&&!n){await new Promise(z=>setTimeout(z,Math.min(8,+r.headers.get('retry-after')||2)*1000));return ask(q,1)}if(!r.ok)throw Error(r.status);return(await r.json()).filter(x=>x.syncedLyrics&&parse(x.syncedLyrics).length>1)};
 const nz=x=>(x||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,'and').normalize('NFC').replace(/[^\p{L}\p{N}]+/gu,'');
 const VER=/\b(remix|rmx|sped|slowed|reverb|live|acoustic|instrumental|inst|karaoke|cover|demo|nightcore|8d|mashup|edit|extended|orchestra\w*|unplugged|en vivo|ac[uú]stico|english|japanese|chinese|spanish|stripped|a ?cappella|remaster\w*|commentary)\b/gi;
 const vers=x=>new Set(((x||'').toLowerCase().match(VER)||[]).filter(v=>!/^remaster/.test(v)));
@@ -351,7 +351,11 @@ function choose(L,o){
  const own=G.find(g=>g!==base&&Math.abs(D(g)-dur)<=2&&Math.abs(D(g)-bd)>3&&(()=>{const d=shift(base[0].l,g[0].l);return d!=null&&d>.7&&d<=dur-bd+3})());
  if(gaps.length&&Math.abs(net-bd)<=7)return res(base,bd,gaps,'partes sin música',true);
  if(own)return res(own,dur,[],'letra del video',true);
- if(Math.abs(dur-bd)<=3)return res(base,bd,[],'misma duración',true);
+ if(Math.abs(dur-bd)<=3){
+  // dura igual, pero el video arranca con una parte sin música: la canción entra después y se corta al final
+  const z=gaps[0]&&gaps[0][0]===0?gaps[0][1]:0,f1=(base[0].l.find(l=>l.s)||{t:0}).t;
+  if(z>3&&f1<z+3)return res(base,bd,gaps,'intro detectada',false);
+  return res(base,bd,[],'misma duración',true)}
  const alt=G.find(g=>Math.abs(D(g)-net)<=3);
  if(alt)return res(alt,D(alt),gaps,'otra versión',true);
  return res(base,bd,gaps,gaps.length?'intro detectada':'duración distinta',false)}
